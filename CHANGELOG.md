@@ -2,6 +2,7 @@
 
 ## 0.2.0 / dev-0.4.1 (same-version preview refresh)
 
+- Publish separate installers for the five supported platforms, including only the compatible Pillow wheels for each.
 - Preserve the displayed prepared image when generation reuses the same cached PNG.
 - Keep valid previews when an option change leaves the preparation signature unchanged.
 - Serialize preparation requests and reuse a completed generation preparation to avoid duplicate background work.

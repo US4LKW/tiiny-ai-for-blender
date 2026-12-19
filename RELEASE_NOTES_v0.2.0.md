@@ -22,4 +22,14 @@ The v0.2.0 installer has been updated to keep prepared-image thumbnails stable w
 
 ## Installation
 
-Install `tiiny_ai_for_blender-0.2.0.zip` from disk under Blender Preferences > Get Extensions. The archive is a Blender Extension installer. Keep existing private tools during a normal update. No extra Pillow installation is required. Local AI installation requires uv and internet access at first use; Tiiny AI and prepared images remain available independently.
+Choose the installer for your operating system and processor architecture. Each ZIP bundles the compatible Pillow wheels.
+
+| Platform | Installer | Size |
+| --- | --- | ---: |
+| Windows (Intel / AMD, 64-bit) | [Windows x64](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-windows_x64.zip) | 27.8 MiB |
+| Windows (ARM, 64-bit) | [Windows ARM64](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-windows_arm64.zip) | 10.4 MiB |
+| Linux (Intel / AMD, 64-bit) | [Linux x64](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-linux_x64.zip) | 27.3 MiB |
+| macOS (Apple silicon) | [macOS ARM64](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-macos_arm64.zip) | 18.6 MiB |
+| macOS (Intel) | [macOS x64](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-macos_x64.zip) | 21.3 MiB |
+
+Install your ZIP from disk under Blender Preferences > Get Extensions. Keep existing private tools during a normal update. No extra Pillow installation is required. Local AI installation requires uv and internet access at first use; Tiiny AI and prepared images remain available independently.

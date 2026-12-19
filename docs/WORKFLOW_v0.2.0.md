@@ -1,6 +1,6 @@
 # Workflow in version 0.2.0
 
-Install [tiiny_ai_for_blender-0.2.0.zip](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip) using **Install from Disk**. Do not extract it. This community preview uses the TiinyOS 0.1.62 image-to-3D capabilities. Actual inference quality and new multi-view workflows need user testing on Tiiny.
+Choose the ZIP for your platform from [Downloads](../README.md#downloads) and use **Install from Disk**. Do not extract it. This community preview uses the TiinyOS 0.1.62 image-to-3D capabilities. Actual inference quality and new multi-view workflows need user testing on Tiiny.
 
 ## Connect and select an engine
 

@@ -6,7 +6,21 @@
 
 **Community Preview · v0.2.0 · Blender 4.3+ · MIT License**
 
-[**Download the Blender extension (.zip)**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip) · [**Current Workflow Guide**](docs/WORKFLOW_v0.2.0.md) · [Release Notes](https://github.com/US4LKW/tiiny-ai-for-blender/releases) · [Report an Issue](https://github.com/US4LKW/tiiny-ai-for-blender/issues)
+[**Current Workflow Guide**](docs/WORKFLOW_v0.2.0.md) · [Release Notes](https://github.com/US4LKW/tiiny-ai-for-blender/releases/tag/v0.2.0) · [Report an Issue](https://github.com/US4LKW/tiiny-ai-for-blender/issues)
+
+## Downloads
+
+Choose the ZIP for your operating system and Blender's processor architecture. Each package includes the compatible Pillow wheels for supported Blender versions.
+
+| Operating system | Download | Size |
+| --- | --- | ---: |
+| Windows (Intel / AMD, 64-bit) | [**Windows x64**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-windows_x64.zip) | 27.8 MiB |
+| Windows (ARM, 64-bit) | [**Windows ARM64**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-windows_arm64.zip) | 10.4 MiB |
+| Linux (Intel / AMD, 64-bit) | [**Linux x64**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-linux_x64.zip) | 27.3 MiB |
+| macOS (Apple silicon) | [**macOS ARM64**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-macos_arm64.zip) | 18.6 MiB |
+| macOS (Intel) | [**macOS x64**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0-macos_x64.zip) | 21.3 MiB |
+
+Install the ZIP directly via Blender's **Install from Disk**.
 
 > **Independent community project.** This is not an official product of Blender, Tiiny AI, Tencent, or Microsoft. A compatible Tiiny AI Pocket Lab is required for 3D generation. The extension does not itself run the 3D models on your computer, and no separate Blender MCP server is required.
 
@@ -72,14 +86,14 @@ Because TRELLIS.2 has many configurable parameters, I kept advanced controls acc
 
 ## Quick installation
 
-1. Download **[`tiiny_ai_for_blender-0.2.0.zip`](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip)**. **Do not extract it.** Do not install GitHub's automatically generated repository ZIP as the Blender extension.
+1. Choose the ZIP for your platform from [Downloads](#downloads). **Do not extract it.** GitHub's automatically generated repository ZIP is a source archive.
 2. In Blender, open **Edit → Preferences → Get Extensions**. Open the menu and choose **Install from Disk**.
 3. Select the extension ZIP and enable **Tiiny AI** if prompted.
 4. Find **Tiiny AI** under **Preferences → Add-ons**. Enter the Tiiny API address (for example `http://tiinyhost.local`) and your personal API key. Never publish your key.
 5. Choose an input folder and an output folder, select Hunyuan3D, TRELLIS.2 or Pixal3D, then check the connection. The extension discovers installed engines, checks NPU memory and loads the selected engine.
 6. In the 3D Viewport, press **N**, open the **Tiiny AI** sidebar, choose an image and click **Generate 3D + Import GLB**.
 
-Pillow is bundled in the installer. Optional **local AI background removal** installs BiRefNet in an isolated environment (enabled by default). While it installs or if it is disabled, Auto uses Tiiny background removal. Choose None and disable Post-processing to use an already prepared image unchanged. The local AI cache may be removed separately in Preferences. For source builds, run `python tools/build_extension.py` to include the pinned Pillow wheels.
+Pillow is bundled in the installer. Optional **local AI background removal** installs BiRefNet in an isolated environment (enabled by default). While it installs or if it is disabled, Auto uses Tiiny background removal. Choose None and disable Post-processing to use an already prepared image unchanged. The local AI cache may be removed separately in Preferences. For source builds, run `python tools/build_extension.py` to build the separate platform installers with pinned Pillow wheels.
 
 **[Follow the current workflow and installation guide](docs/WORKFLOW_v0.2.0.md)**
 

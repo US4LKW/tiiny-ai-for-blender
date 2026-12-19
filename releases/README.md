@@ -1,3 +1,3 @@
 # Installable releases
 
-Download [tiiny_ai_for_blender-0.2.0.zip](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip) and use **Install from Disk** in Blender. The release includes the manifest, extension source, license and platform-compatible Pillow wheels. The previous installer is retained for historical reproducibility.
+Choose the installer for your operating system and processor architecture from [Downloads](../README.md#downloads), then use **Install from Disk** in Blender. Each ZIP includes the manifest, extension source, license and Pillow wheels for the selected platform. The previous version's installer is retained for historical reproducibility.

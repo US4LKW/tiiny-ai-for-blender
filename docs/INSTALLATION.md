@@ -2,9 +2,9 @@
 
 ## Install from Disk
 
-1. Download [tiiny_ai_for_blender-0.2.0.zip](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip).
+1. Download the ZIP for your operating system and processor architecture from [Downloads](../README.md#downloads).
 2. Open Blender 4.3 or newer. In Preferences > Get Extensions, choose **Install from Disk** and select the ZIP without extracting it.
-3. Enable Tiiny AI. The installer declares its Pillow wheels for the supported platforms and Python ABIs. Blender manages this mandatory image-processing dependency as part of the extension.
+3. Enable Tiiny AI. Each installer includes Pillow wheels for its selected platform and the supported Python ABIs. Blender manages this mandatory image-processing dependency as part of the extension.
 4. Under Preferences > Add-ons > Tiiny AI, enter the local Tiiny address (for example `http://tiinyhost.local`) and your API key. Keep the key private. Select the input and output folders.
 5. Check the connection and select Hunyuan3D 2.1, TRELLIS.2-4B, or Pixal3D. The extension discovers installed engines and checks NPU availability before loading. Download missing engines through TiinyOS or Tiiny CLI Model Store.
 6. Open the N sidebar in the 3D Viewport and open Tiiny AI. See the [current workflow guide](WORKFLOW_v0.2.0.md).
@@ -33,4 +33,4 @@ The GitHub source ZIP is not the installable extension. Build it with:
 python tools/build_extension.py
 ```
 
-This downloads the pinned Pillow wheels if necessary, verifies SHA-256 checksums, and writes `dist/tiiny_ai_for_blender-0.2.0.zip`. An existing directory of matching wheels can be supplied with `--wheel-dir`. The archive contains the manifest, extension entry point, license, and wheels. Do not run pip into Blender's own Python manually.
+This downloads the pinned Pillow wheels if necessary, verifies SHA-256 checksums, and writes one ZIP per supported platform to `dist/`. Use `--platform windows-x64` to build a single platform and `--wheel-dir` to supply an existing directory of matching wheels. Each archive contains the platform-specific manifest, extension entry point, license, and compatible wheels. Do not run pip into Blender's own Python manually.
