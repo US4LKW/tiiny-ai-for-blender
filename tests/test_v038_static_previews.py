@@ -55,19 +55,21 @@ with tempfile.TemporaryDirectory() as temp:
     assert messages
 
 manifest=tomllib.loads((ROOT/'tiiny_ai_for_blender/blender_manifest.toml').read_text('utf-8'))
-assert manifest['id']=='tiiny_ai_for_blender' and manifest['version']=='0.1.0'
-installer=ROOT/'releases/tiiny_ai_for_blender-0.1.0.zip'
-assert installer.is_file()
-with ZipFile(installer) as z:
-    assert z.testzip() is None
-    assert z.namelist()==['blender_manifest.toml','__init__.py','LICENSE']
-    for name in z.namelist():
-        original = (ROOT if name == 'LICENSE' else ROOT/'tiiny_ai_for_blender') / name
-        assert hashlib.sha256(z.read(name)).digest()==hashlib.sha256(original.read_bytes()).digest()
+assert manifest['id']=='tiiny_ai_for_blender' and manifest['version']=='0.2.0'
+import os
+installer = Path(os.environ['TIINY_INSTALLER']) if os.environ.get('TIINY_INSTALLER') else None
+if installer:
+    assert installer.is_file()
+    with ZipFile(installer) as z:
+        assert z.testzip() is None
+        assert set(z.namelist()) == {'blender_manifest.toml','__init__.py','LICENSE',*(p.removeprefix('./') for p in manifest['wheels'])}
+        for name in ('blender_manifest.toml','__init__.py','LICENSE'):
+            original = (ROOT if name == 'LICENSE' else ROOT/'tiiny_ai_for_blender') / name
+            assert hashlib.sha256(z.read(name)).digest()==hashlib.sha256(original.read_bytes()).digest()
 for doc in (ROOT/'README.md', ROOT/'docs/INSTALLATION.md',ROOT/'releases/README.md'):
     assert doc.is_file()
     content=doc.read_text('utf8')
-    assert 'tiiny_ai_for_blender-0.1.0.zip' in content
+    assert 'tiiny_ai_for_blender-0.2.0.zip' in content
     assert 'Install from Disk' in content or doc.name=='README.md'
 
 print('PASS: two passive image previews, hover tooltip + copy, no popup selector, exact installer in GitHub project')

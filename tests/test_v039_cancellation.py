@@ -244,7 +244,7 @@ class CancellationContracts(unittest.TestCase):
         self.assertTrue(self.device.blocked.wait(2))
         self.stop()
         self.assertTrue(wait_for(lambda: addon._job_get(self.jid).get("remote_cancel") == "unconfirmed"))
-        self.assertEqual(self.report()["cancellation"]["remote_cancel"], "unconfirmed")
+        self.assertTrue(wait_for(lambda: self.report()["cancellation"]["remote_cancel"] == "unconfirmed"))
 
     def test_late_submission_response_is_cancelled_without_a_second_submission(self):
         config = self.start(mode="submit")

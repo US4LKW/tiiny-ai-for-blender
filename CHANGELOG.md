@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 / dev-0.4.0
+
+- Support Pixal3D and model discovery, automatic NPU loading and memory management.
+- Separate optional BiRefNet from bundled Pillow image processing; add on-device background removal and direct prepared-image mode.
+- Add multi-view references and expanded capabilities-driven controls, including conditioning render and structured parameters.
+- Retain existing mask-cleanup and cancellation behavior. See [release notes](RELEASE_NOTES_v0.2.0.md).
+
 ## 0.1.0 / dev-0.3.9 (same-version image-mask refresh)
 
 - Retain both the public package version and development-build identifier.

@@ -86,6 +86,7 @@ try:
         addon._sync_controls(scene, identity, model)
 
     prefs.tiiny_model = trellis
+    props.advanced_mode = True
     props.quality = "DRAFT"
     props.trellis_overrides = True
     props.hunyuan_overrides = False
@@ -114,8 +115,14 @@ try:
     assert any(c["param"] == "step" for c in hunyuan_snapshot["custom"])
 
     # Validate both panels' property accesses against real Blender RNA.
-    for model in (hunyuan, trellis):
+    pixal = "TencentARC/Pixal3D"
+    for model, filename in ((hunyuan, "hunyuan3d"), (trellis, "trellis2"), (pixal, "pixal3d")):
+        caps = json.loads((ROOT / "fixtures" / ("tiiny_capabilities_" + filename + "_0162.json")).read_text())
+        addon._CAPABILITIES[(identity, model)] = {"caps": caps}
+        addon._sync_controls(scene, identity, model)
+    for model in (hunyuan, trellis, pixal):
         prefs.tiiny_model = model
+        props.view_mode = 'MULTI' if model != hunyuan else 'SINGLE'
         props.show_request_preview = True
         for quality in ("DRAFT", "STANDARD", "MAXIMUM", "CUSTOM"):
             props.quality = quality

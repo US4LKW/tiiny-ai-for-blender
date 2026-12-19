@@ -1,0 +1,3721 @@
+{
+  "model": "pixal3d",
+  "stages": [
+    "background",
+    "shape",
+    "simplify",
+    "texture",
+    "export"
+  ],
+  "inference_qualities": [
+    "fast",
+    "balance",
+    "quality"
+  ],
+  "asset_qualities": [
+    "fast",
+    "balance",
+    "quality"
+  ],
+  "inputs": {
+    "background": [
+      "image"
+    ],
+    "shape": [
+      "image",
+      "views"
+    ],
+    "simplify": [
+      "shape_artifact"
+    ],
+    "texture": [
+      "geometry_artifact",
+      "mesh_glb",
+      "shape_artifact"
+    ],
+    "export": [
+      "geometry_artifact",
+      "material_artifact",
+      "mesh_glb",
+      "projection_bundle",
+      "projection_image",
+      "shape_artifact"
+    ]
+  },
+  "params": {
+    "background": [
+      "return_mask"
+    ],
+    "shape": [
+      "camera_angle_x",
+      "distance",
+      "extend_pixel",
+      "input_profile",
+      "mesh_scale",
+      "pipeline_type",
+      "primary_view_id",
+      "shape_steps",
+      "sparse_steps"
+    ],
+    "simplify": [
+      "decimation_method",
+      "project_geometry",
+      "remesh_closing_iterations",
+      "remesh_resolution",
+      "simplify",
+      "smoothing_passes",
+      "surface_reconstruction",
+      "target_faces"
+    ],
+    "texture": [
+      "export",
+      "export_options",
+      "inference_quality",
+      "seed",
+      "texture_steps"
+    ],
+    "export": [
+      "bake_projection",
+      "output_name",
+      "photo_projection",
+      "projection_search_radius",
+      "texture_size",
+      "webp",
+      "xatlas_block_align",
+      "xatlas_face_limit",
+      "xatlas_max_cost",
+      "xatlas_partition_max_count",
+      "xatlas_partition_target_faces",
+      "xatlas_partitions"
+    ]
+  },
+  "parameter_presets": {
+    "version": 1,
+    "defaults": {
+      "pipeline_type": "1024_cascade",
+      "inference_quality": "balance",
+      "asset_quality": "balance"
+    },
+    "output_pipelines": {
+      "high": "1024_cascade"
+    },
+    "output_values": {},
+    "variants": {
+      "shape": {
+        "1024_cascade|default": {
+          "sparse_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "shape_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "pipeline_type": {
+            "value": "1024_cascade",
+            "source": "Output precision / package",
+            "state": "resolved"
+          },
+          "input_profile": {
+            "value": "auto",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "primary_view_id": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_angle_x": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "distance": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale": {
+            "value": 1.0,
+            "source": "Single / multi-view default",
+            "state": "resolved"
+          },
+          "extend_pixel": {
+            "value": 0,
+            "source": "Package camera default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|fast": {
+          "sparse_steps": {
+            "value": 8,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "shape_steps": {
+            "value": 8,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "pipeline_type": {
+            "value": "1024_cascade",
+            "source": "Output precision / package",
+            "state": "resolved"
+          },
+          "input_profile": {
+            "value": "auto",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "primary_view_id": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_angle_x": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "distance": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale": {
+            "value": 1.0,
+            "source": "Single / multi-view default",
+            "state": "resolved"
+          },
+          "extend_pixel": {
+            "value": 0,
+            "source": "Package camera default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|balance": {
+          "sparse_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "shape_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "pipeline_type": {
+            "value": "1024_cascade",
+            "source": "Output precision / package",
+            "state": "resolved"
+          },
+          "input_profile": {
+            "value": "auto",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "primary_view_id": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_angle_x": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "distance": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale": {
+            "value": 1.0,
+            "source": "Single / multi-view default",
+            "state": "resolved"
+          },
+          "extend_pixel": {
+            "value": 0,
+            "source": "Package camera default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|quality": {
+          "sparse_steps": {
+            "value": 16,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "shape_steps": {
+            "value": 16,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "pipeline_type": {
+            "value": "1024_cascade",
+            "source": "Output precision / package",
+            "state": "resolved"
+          },
+          "input_profile": {
+            "value": "auto",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "primary_view_id": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_angle_x": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "distance": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale": {
+            "value": 1.0,
+            "source": "Single / multi-view default",
+            "state": "resolved"
+          },
+          "extend_pixel": {
+            "value": 0,
+            "source": "Package camera default",
+            "state": "resolved"
+          }
+        }
+      },
+      "simplify": {
+        "1024_cascade|default": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 650000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "1024_cascade|fast": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 300000,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "1024_cascade|balance": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 650000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "1024_cascade|quality": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 1100000,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 1024,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        }
+      },
+      "texture": {
+        "1024_cascade|default": {
+          "texture_steps": {
+            "value": null,
+            "source": "Shape artifact inference quality",
+            "state": "runtime"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|fast": {
+          "texture_steps": {
+            "value": 8,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|balance": {
+          "texture_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|quality": {
+          "texture_steps": {
+            "value": 16,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "export": {
+        "1024_cascade|default": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 800000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|fast": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 1024,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 400000,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|balance": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 800000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "1024_cascade|quality": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 1300000,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 3,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      }
+    },
+    "pipeline_independent": {
+      "simplify": {
+        "default": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 650000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "fast": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 300000,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "balance": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 650000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 512,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        },
+        "quality": {
+          "simplify": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 1100000,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "decimation_method": {
+            "value": "qslim",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "surface_reconstruction": {
+            "value": "distance",
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "remesh_resolution": {
+            "value": 1024,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "remesh_closing_iterations": {
+            "value": null,
+            "source": "Not used by distance reconstruction",
+            "state": "resolved"
+          },
+          "smoothing_passes": {
+            "value": 2,
+            "source": "Service setting",
+            "state": "resolved"
+          },
+          "project_geometry": {
+            "value": false,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          }
+        }
+      },
+      "texture": {
+        "default": {
+          "texture_steps": {
+            "value": null,
+            "source": "Shape artifact inference quality",
+            "state": "runtime"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "texture_steps": {
+            "value": 8,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "texture_steps": {
+            "value": 12,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "texture_steps": {
+            "value": 16,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "seed": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "inference_quality": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "decimation_method": "qslim",
+              "simplify": false,
+              "target_faces": null,
+              "surface_reconstruction": null,
+              "remesh_resolution": null,
+              "remesh_closing_iterations": null,
+              "smoothing_passes": null,
+              "project_geometry": null,
+              "xatlas_partitions": null,
+              "xatlas_partition_target_faces": null,
+              "xatlas_partition_max_count": null,
+              "xatlas_max_cost": null,
+              "xatlas_block_align": null,
+              "xatlas_face_limit": null,
+              "projection_search_radius": null,
+              "bake_projection": null,
+              "webp": false
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "export": {
+        "default": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 800000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 1024,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 400000,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 800000,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 2,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "output_name": {
+            "value": "pixal3d.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "bake_projection": {
+            "value": "texel",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partitions": {
+            "value": 0,
+            "source": "Service default",
+            "state": "resolved",
+            "note": "0 = Auto"
+          },
+          "xatlas_partition_target_faces": {
+            "value": 30000,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_partition_max_count": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_max_cost": {
+            "value": 2.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_block_align": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "xatlas_face_limit": {
+            "value": 1300000,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "projection_search_radius": {
+            "value": 3,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "webp": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      }
+    }
+  },
+  "stage_specs": {
+    "background": {
+      "required_inputs": [
+        "image"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded input image",
+          "title": "Image"
+        }
+      },
+      "params": {
+        "return_mask": {
+          "default": false,
+          "description": "Include a separate alpha-mask image in the background-removal result.",
+          "title": "Return Mask",
+          "type": "boolean",
+          "x-ui": {
+            "label": "Return alpha mask",
+            "group": "Background",
+            "advanced": true,
+            "rerun_from": "background",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "shape": {
+      "required_inputs": [],
+      "optional_inputs": [
+        "image",
+        "views"
+      ],
+      "input_schemas": {
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Image"
+        },
+        "views": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ReferenceView"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Views"
+        }
+      },
+      "params": {
+        "sparse_steps": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sparse Steps",
+          "description": "Diffusion steps for sparse occupancy. Overrides the inference-quality preset; more steps take longer and need not improve quality.",
+          "x-ui": {
+            "label": "Sparse structure steps",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "shape_steps": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shape Steps",
+          "description": "Diffusion steps for Shape SLat. In cascade pipelines this applies to both low- and high-resolution passes. Overrides the inference-quality preset.",
+          "x-ui": {
+            "label": "Shape steps",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "pipeline_type": {
+          "anyOf": [
+            {
+              "const": "1024_cascade",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pipeline Type",
+          "description": "Select a compiled generation pipeline. Availability depends on the model package; this does not set the exported texture size.",
+          "x-ui": {
+            "label": "Pipeline resolution",
+            "group": "Generation",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "input_profile": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "automatic",
+            "calibrated",
+            "four_view"
+          ],
+          "title": "Input Profile",
+          "type": "string",
+          "description": "auto selects calibrated input when every view has a pose, otherwise DA3. automatic estimates full cameras; calibrated requires all poses; four_view assumes a fixed front/right/back/left layout.",
+          "x-ui": {
+            "label": "Reference input mode",
+            "group": "References",
+            "advanced": false,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "primary_view_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Primary View Id",
+          "description": "Stable input view ID used as the main view. Four-view input requires the front role.",
+          "x-ui": {
+            "label": "Primary view ID",
+            "group": "References",
+            "advanced": false,
+            "rerun_from": "shape",
+            "default_behavior": "First input view; front for four_view."
+          }
+        },
+        "camera_angle_x": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 3.141592653589793,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Camera Angle X",
+          "description": "Horizontal perspective field of view for the single-image condition canvas. Multi-view cameras must be specified per view; automatic calibration determines its own FOV.",
+          "x-ui": {
+            "label": "Horizontal FOV (radians)",
+            "initial_value": 0.85,
+            "group": "Camera",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Estimate using MoGe when omitted."
+          }
+        },
+        "distance": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Distance",
+          "description": "Single-image camera distance in normalized object units. Multi-view distance belongs to each view.",
+          "x-ui": {
+            "label": "Camera distance",
+            "initial_value": 3.119204998,
+            "group": "Camera",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Derive from FOV and foreground extent when omitted."
+          }
+        },
+        "mesh_scale": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Scale",
+          "description": "Object scale used by projection conditioning. This is not a GLB export unit conversion.",
+          "x-ui": {
+            "label": "Object scale",
+            "initial_value": 1.0,
+            "group": "Camera",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Model package default; normally 1."
+          }
+        },
+        "extend_pixel": {
+          "anyOf": [
+            {
+              "maximum": 512,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Extend Pixel",
+          "description": "Additional margin used when deriving single-image camera distance from FOV. Does not override an explicitly supplied distance.",
+          "x-ui": {
+            "label": "Camera margin (pixels)",
+            "initial_value": 0,
+            "group": "Camera",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Model package default; normally 0."
+          }
+        }
+      },
+      "definitions": {
+        "ReferenceView": {
+          "additionalProperties": false,
+          "properties": {
+            "view_id": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "View Id"
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "front",
+                    "right",
+                    "back",
+                    "left"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Role"
+            },
+            "camera_to_world": {
+              "anyOf": [
+                {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "type": "array"
+                  },
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Camera To World"
+            },
+            "camera_angle_x": {
+              "anyOf": [
+                {
+                  "exclusiveMaximum": 3.141592653589793,
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Camera Angle X"
+            },
+            "distance": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Distance"
+            },
+            "image": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "format": "path",
+                  "type": "string"
+                }
+              ],
+              "title": "Image"
+            }
+          },
+          "required": [
+            "image"
+          ],
+          "title": "ReferenceView",
+          "type": "object"
+        }
+      },
+      "controls": [
+        "seed",
+        "output_precision",
+        "inference_quality"
+      ],
+      "input_choices": [
+        [
+          "image",
+          "views"
+        ]
+      ],
+      "upload_aliases": {}
+    },
+    "simplify": {
+      "required_inputs": [
+        "shape_artifact"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "shape_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 ZIP returned by the shape stage",
+          "title": "Shape Artifact"
+        }
+      },
+      "params": {
+        "simplify": {
+          "default": false,
+          "description": "Enable the optional mesh simplification stage.",
+          "title": "Simplify",
+          "type": "boolean",
+          "x-ui": {
+            "label": "Simplify mesh",
+            "group": "Geometry",
+            "advanced": false,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "target_faces": {
+          "anyOf": [
+            {
+              "maximum": 2000000,
+              "minimum": 4,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Requested triangle count. QSlim topology constraints can prevent reaching the target; increase it if simplification is rejected.",
+          "title": "Decimation Target",
+          "x-ui": {
+            "label": "Target faces",
+            "group": "Geometry",
+            "advanced": false,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the selected asset-quality preset or service default."
+          }
+        },
+        "decimation_method": {
+          "default": "qslim",
+          "enum": [
+            "qslim",
+            "fast_qem"
+          ],
+          "title": "Decimation Method",
+          "type": "string",
+          "description": "qslim preserves topology and may reject unreachable targets; fast_qem prioritizes speed without those guarantees. Applies only when decimation is enabled and face count exceeds the target. No automatic algorithm fallback. Defaults: TRELLIS/Pixal3D/LocalMeshEngine=qslim, Hunyuan3D Geometry=fast_qem.",
+          "x-ui": {
+            "label": "Decimation algorithm",
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "surface_reconstruction": {
+          "anyOf": [
+            {
+              "enum": [
+                "distance",
+                "official_dc",
+                "binary",
+                "distance_dc"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Reconstruction",
+          "description": "binary: binary Marching Cubes; distance: continuous-distance Marching Cubes (default); official_dc: CPU port of official narrow-band UDF/DC with direct 0.9 projection; distance_dc: legacy guarded mean Dual Contouring. Requires saved decoder fields and nonzero remesh resolution. The official path preserves upstream topology behavior; distance_dc rejects invalid topology without fallback.",
+          "x-ui": {
+            "label": "Surface reconstruction",
+            "initial_value": "distance",
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use service policy (distance by default)."
+          }
+        },
+        "remesh_resolution": {
+          "anyOf": [
+            {
+              "maximum": 1024,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remesh Resolution",
+          "description": "Final Geometry reconstruction grid, 32\u20131024 (fast/balance=512, quality=1024). Rebuilds from saved decoder output when available. Zero retains the Shape basis mesh. Independent of decimation; no DiT inference.",
+          "x-ui": {
+            "label": "Remesh resolution",
+            "initial_value": 0,
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use asset quality (fast/balance=512, quality=1024); zero keeps the Shape basis mesh."
+          }
+        },
+        "remesh_closing_iterations": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remesh Closing Iterations",
+          "description": "Binary reconstruction gap closing, 0\u20138 grid cells, default 1. Larger values may seal gaps or join nearby parts. Zero skips additional sealing; LocalMeshEngine distance reconstruction does not use this field.",
+          "x-ui": {
+            "label": "Closing iterations",
+            "initial_value": 1,
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the asset-quality preset."
+          }
+        },
+        "smoothing_passes": {
+          "anyOf": [
+            {
+              "maximum": 32,
+              "minimum": 0,
+              "multipleOf": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Smoothing Passes",
+          "description": "Geometry smoothing updates, even 0\u201332; 0 disables smoothing. Inherit service policy when omitted (Pixal: 2; TRELLIS/LocalMeshEngine: 0). Applied before optional decimation, independently of that switch. Re-running Geometry starts from Shape, not the previous Geometry result.",
+          "x-ui": {
+            "label": "Surface smoothing passes",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "project_geometry": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Project processed geometry toward the source surface to retain detail.",
+          "title": "Project Geometry",
+          "x-ui": {
+            "label": "Project geometry",
+            "initial_value": false,
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the asset-quality preset."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [
+        "asset_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "texture": {
+      "required_inputs": [
+        "shape_artifact"
+      ],
+      "optional_inputs": [
+        "geometry_artifact",
+        "mesh_glb"
+      ],
+      "input_schemas": {
+        "shape_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 ZIP returned by the shape stage",
+          "title": "Shape Artifact"
+        },
+        "mesh_glb": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Modified GLB to re-encode before material sampling",
+          "title": "Mesh Glb"
+        },
+        "geometry_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Geometry Artifact"
+        }
+      },
+      "params": {
+        "texture_steps": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Texture Steps",
+          "description": "Diffusion steps for material SLat. Overrides the inference-quality preset; does not change exported texture resolution.",
+          "x-ui": {
+            "label": "Texture steps",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Random seed for this stage; Texture may use its own seed independently of Shape.",
+          "title": "Seed",
+          "x-ui": {
+            "label": "Random seed",
+            "group": "Sampling",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "inference_quality": {
+          "anyOf": [
+            {
+              "enum": [
+                "fast",
+                "balance",
+                "quality"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Select the model sampling preset for this stage.",
+          "title": "Inference Quality",
+          "x-ui": {
+            "label": "Inference quality",
+            "group": "Sampling",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "export": {
+          "default": false,
+          "title": "Export",
+          "type": "boolean",
+          "description": "Finish baking/export in the same Texture task. False preserves material-only behavior.",
+          "x-ui": {
+            "label": "Export final GLB",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "export_options": {
+          "$ref": "#/$defs/SLatTextureExportOptions",
+          "description": "Typed final-export options, used only when export=true. GLB and reusable intermediate artifacts are returned together.",
+          "x-ui": {
+            "label": "Texture export options (JSON)",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        }
+      },
+      "definitions": {
+        "OrbitCamera": {
+          "additionalProperties": false,
+          "description": "Y-up normalized GLB frame; azimuth zero is +Z, positive turns toward +X.\n\nDistances use scene bounding-box longest-side units. Offsets and field of\nview describe the padded square photo canvas, never the raw image pixels.",
+          "properties": {
+            "projection": {
+              "default": "orthographic",
+              "enum": [
+                "orthographic",
+                "perspective"
+              ],
+              "title": "Projection",
+              "type": "string"
+            },
+            "azimuth": {
+              "default": 0.0,
+              "title": "Azimuth",
+              "type": "number"
+            },
+            "elevation": {
+              "default": 0.0,
+              "maximum": 89.0,
+              "minimum": -89.0,
+              "title": "Elevation",
+              "type": "number"
+            },
+            "roll": {
+              "default": 0.0,
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "title": "Roll",
+              "type": "number"
+            },
+            "distance": {
+              "default": 3.0,
+              "exclusiveMinimum": 0.6,
+              "maximum": 100.0,
+              "title": "Distance",
+              "type": "number"
+            },
+            "scale": {
+              "default": 1.2,
+              "exclusiveMinimum": 0.01,
+              "maximum": 100.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "fov_y": {
+              "default": 40.0,
+              "exclusiveMaximum": 170.0,
+              "exclusiveMinimum": 1.0,
+              "title": "Fov Y",
+              "type": "number"
+            },
+            "offset_x": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset X",
+              "type": "number"
+            },
+            "offset_y": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset Y",
+              "type": "number"
+            }
+          },
+          "title": "OrbitCamera",
+          "type": "object"
+        },
+        "ProjectionOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "fit_camera": {
+              "default": true,
+              "title": "Fit Camera",
+              "type": "boolean"
+            },
+            "lock_azimuth": {
+              "default": false,
+              "title": "Lock Azimuth",
+              "type": "boolean"
+            },
+            "camera": {
+              "$ref": "#/$defs/OrbitCamera"
+            },
+            "min_fit_iou": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min Fit Iou",
+              "type": "number"
+            },
+            "min_view_cosine": {
+              "default": 0.25,
+              "exclusiveMaximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min View Cosine",
+              "type": "number"
+            },
+            "mask_erosion": {
+              "default": 2,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Mask Erosion",
+              "type": "integer"
+            },
+            "feather_pixels": {
+              "default": 3,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Feather Pixels",
+              "type": "integer"
+            },
+            "depth_tolerance": {
+              "default": 0.002,
+              "exclusiveMinimum": 0.0,
+              "maximum": 0.02,
+              "title": "Depth Tolerance",
+              "type": "number"
+            },
+            "max_photo_size": {
+              "default": 2048,
+              "maximum": 4096,
+              "minimum": 64,
+              "title": "Max Photo Size",
+              "type": "integer"
+            }
+          },
+          "title": "ProjectionOptions",
+          "type": "object"
+        },
+        "SLatTextureExportOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "projection_image": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "format": "path",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original RGBA photograph; alpha supplies the foreground mask",
+              "title": "Projection Image"
+            },
+            "projection_bundle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "format": "path",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ZIP of original photos/masks and manifest.json with per-view cameras",
+              "title": "Projection Bundle"
+            },
+            "photo_projection": {
+              "$ref": "#/$defs/ProjectionOptions"
+            },
+            "output_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output Name"
+            },
+            "asset_quality": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fast",
+                    "balance",
+                    "quality"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Asset Quality"
+            },
+            "texture_size": {
+              "anyOf": [
+                {
+                  "maximum": 8192,
+                  "minimum": 256,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Texture Size"
+            },
+            "decimation_method": {
+              "default": "qslim",
+              "enum": [
+                "qslim",
+                "fast_qem"
+              ],
+              "title": "Decimation Method",
+              "type": "string"
+            },
+            "simplify": {
+              "default": false,
+              "title": "Simplify",
+              "type": "boolean"
+            },
+            "target_faces": {
+              "anyOf": [
+                {
+                  "maximum": 2000000,
+                  "minimum": 4,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Target Faces"
+            },
+            "surface_reconstruction": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "distance",
+                    "official_dc",
+                    "binary",
+                    "distance_dc"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Surface Reconstruction"
+            },
+            "remesh_resolution": {
+              "anyOf": [
+                {
+                  "maximum": 1024,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Remesh Resolution"
+            },
+            "remesh_closing_iterations": {
+              "anyOf": [
+                {
+                  "maximum": 8,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Remesh Closing Iterations"
+            },
+            "smoothing_passes": {
+              "anyOf": [
+                {
+                  "maximum": 32,
+                  "minimum": 0,
+                  "multipleOf": 2,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Smoothing Passes"
+            },
+            "project_geometry": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Project Geometry"
+            },
+            "xatlas_partitions": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Xatlas Partitions"
+            },
+            "xatlas_partition_target_faces": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Target faces per automatic UV partition; used when xatlas_partitions=0",
+              "title": "Xatlas Partition Target Faces"
+            },
+            "xatlas_partition_max_count": {
+              "anyOf": [
+                {
+                  "maximum": 2048,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Maximum automatic UV partition count; explicit xatlas_partitions takes precedence",
+              "title": "Xatlas Partition Max Count"
+            },
+            "xatlas_max_cost": {
+              "anyOf": [
+                {
+                  "exclusiveMinimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Xatlas Max Cost"
+            },
+            "xatlas_block_align": {
+              "anyOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Xatlas Block Align"
+            },
+            "xatlas_face_limit": {
+              "anyOf": [
+                {
+                  "maximum": 2000000,
+                  "minimum": 1000,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Xatlas Face Limit"
+            },
+            "projection_search_radius": {
+              "anyOf": [
+                {
+                  "maximum": 8,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Projection Search Radius"
+            },
+            "bake_projection": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "vertex_fallback",
+                    "texel"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Bake Projection"
+            },
+            "webp": {
+              "default": false,
+              "title": "Webp",
+              "type": "boolean"
+            }
+          },
+          "title": "SLatTextureExportOptions",
+          "type": "object"
+        }
+      },
+      "controls": [
+        "seed",
+        "inference_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {
+        "mesh": "mesh_glb"
+      }
+    },
+    "export": {
+      "required_inputs": [
+        "material_artifact",
+        "shape_artifact"
+      ],
+      "optional_inputs": [
+        "geometry_artifact",
+        "mesh_glb",
+        "projection_bundle",
+        "projection_image"
+      ],
+      "input_schemas": {
+        "shape_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 ZIP returned by the shape stage",
+          "title": "Shape Artifact"
+        },
+        "geometry_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional Base64 ZIP returned by the simplify stage",
+          "title": "Geometry Artifact"
+        },
+        "material_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Base64 ZIP returned by the texture stage",
+          "title": "Material Artifact"
+        },
+        "mesh_glb": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional replacement GLB in the same normalized coordinate space as the Shape output",
+          "title": "Mesh Glb"
+        },
+        "projection_image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Original RGBA photograph; alpha supplies the foreground mask",
+          "title": "Projection Image"
+        },
+        "projection_bundle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ZIP of original photos/masks and manifest.json with per-view cameras",
+          "title": "Projection Bundle"
+        }
+      },
+      "params": {
+        "output_name": {
+          "default": "pixal3d.glb",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Output Name",
+          "type": "string",
+          "description": "GLB filename without directory components.",
+          "x-ui": {
+            "label": "Output filename",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "texture_size": {
+          "anyOf": [
+            {
+              "maximum": 8192,
+              "minimum": 256,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Texture Size",
+          "description": "Final baked texture resolution. Increasing it does not increase neural texture inference resolution.",
+          "x-ui": {
+            "label": "Texture size",
+            "group": "Baking",
+            "advanced": false,
+            "rerun_from": "export",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "bake_projection": {
+          "anyOf": [
+            {
+              "enum": [
+                "vertex_fallback",
+                "texel"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bake Projection",
+          "description": "texel samples attributes per output texel; vertex_fallback uses the alternate vertex-based bake path.",
+          "x-ui": {
+            "label": "Bake projection",
+            "group": "Baking",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use texel."
+          }
+        },
+        "xatlas_partitions": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xatlas Partitions",
+          "description": "Number of UV processing partitions; zero lets the service choose.",
+          "x-ui": {
+            "label": "UV partitions",
+            "initial_value": 0,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default."
+          }
+        },
+        "xatlas_partition_target_faces": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Target faces per partition when xatlas_partitions=0. Smaller targets create more partitions and may change UV seams and packing.",
+          "title": "Xatlas Partition Target Faces",
+          "x-ui": {
+            "label": "Automatic UV partition target",
+            "initial_value": 30000,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default (30000 faces unless configured)."
+          }
+        },
+        "xatlas_partition_max_count": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum automatic partition count when xatlas_partitions=0. A positive explicit xatlas_partitions overrides this limit.",
+          "title": "Xatlas Partition Max Count",
+          "x-ui": {
+            "label": "Automatic UV partition limit",
+            "initial_value": 2048,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default (2048 unless configured)."
+          }
+        },
+        "xatlas_max_cost": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0.0,
+              "maximum": 100.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xatlas Max Cost",
+          "description": "Maximum chart-generation cost for xatlas. Changes chart splitting and packing.",
+          "x-ui": {
+            "label": "UV chart cost",
+            "initial_value": 2.0,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default."
+          }
+        },
+        "xatlas_block_align": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xatlas Block Align",
+          "description": "Align UV chart packing to texture blocks.",
+          "x-ui": {
+            "label": "Align UV blocks",
+            "initial_value": false,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default."
+          }
+        },
+        "xatlas_face_limit": {
+          "anyOf": [
+            {
+              "maximum": 2000000,
+              "minimum": 1000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Xatlas Face Limit",
+          "description": "Maximum mesh face count accepted for baking. Exceeding this limit fails Export; it does not silently decimate the mesh.",
+          "x-ui": {
+            "label": "UV face limit",
+            "initial_value": 1000000,
+            "group": "UV",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default."
+          }
+        },
+        "projection_search_radius": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection Search Radius",
+          "description": "Sparse voxel search radius used to recover attributes while baking. A larger radius may blend across nearby surfaces.",
+          "x-ui": {
+            "label": "Attribute search radius",
+            "initial_value": 2,
+            "group": "Baking",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the service default."
+          }
+        },
+        "webp": {
+          "default": false,
+          "title": "Webp",
+          "type": "boolean",
+          "description": "Encode GLB textures using WebP. The viewer must support EXT_texture_webp.",
+          "x-ui": {
+            "label": "WebP textures",
+            "group": "Baking",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "photo_projection": {
+          "$ref": "#/$defs/ProjectionOptions",
+          "description": "Photo projection settings. Controls fitting, acceptance, masks and blending. In LocalMeshEngine, explicitly setting enabled=false disables automatic reference projection.",
+          "x-ui": {
+            "label": "Photo projection (JSON)",
+            "group": "Photo projection",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Disabled unless explicitly requested; LocalMeshEngine automatically tries retained Shape photos with min_fit_iou=0.8."
+          }
+        }
+      },
+      "definitions": {
+        "OrbitCamera": {
+          "additionalProperties": false,
+          "description": "Y-up normalized GLB frame; azimuth zero is +Z, positive turns toward +X.\n\nDistances use scene bounding-box longest-side units. Offsets and field of\nview describe the padded square photo canvas, never the raw image pixels.",
+          "properties": {
+            "projection": {
+              "default": "orthographic",
+              "enum": [
+                "orthographic",
+                "perspective"
+              ],
+              "title": "Projection",
+              "type": "string"
+            },
+            "azimuth": {
+              "default": 0.0,
+              "title": "Azimuth",
+              "type": "number"
+            },
+            "elevation": {
+              "default": 0.0,
+              "maximum": 89.0,
+              "minimum": -89.0,
+              "title": "Elevation",
+              "type": "number"
+            },
+            "roll": {
+              "default": 0.0,
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "title": "Roll",
+              "type": "number"
+            },
+            "distance": {
+              "default": 3.0,
+              "exclusiveMinimum": 0.6,
+              "maximum": 100.0,
+              "title": "Distance",
+              "type": "number"
+            },
+            "scale": {
+              "default": 1.2,
+              "exclusiveMinimum": 0.01,
+              "maximum": 100.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "fov_y": {
+              "default": 40.0,
+              "exclusiveMaximum": 170.0,
+              "exclusiveMinimum": 1.0,
+              "title": "Fov Y",
+              "type": "number"
+            },
+            "offset_x": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset X",
+              "type": "number"
+            },
+            "offset_y": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset Y",
+              "type": "number"
+            }
+          },
+          "title": "OrbitCamera",
+          "type": "object"
+        },
+        "ProjectionOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "fit_camera": {
+              "default": true,
+              "title": "Fit Camera",
+              "type": "boolean"
+            },
+            "lock_azimuth": {
+              "default": false,
+              "title": "Lock Azimuth",
+              "type": "boolean"
+            },
+            "camera": {
+              "$ref": "#/$defs/OrbitCamera"
+            },
+            "min_fit_iou": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min Fit Iou",
+              "type": "number"
+            },
+            "min_view_cosine": {
+              "default": 0.25,
+              "exclusiveMaximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min View Cosine",
+              "type": "number"
+            },
+            "mask_erosion": {
+              "default": 2,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Mask Erosion",
+              "type": "integer"
+            },
+            "feather_pixels": {
+              "default": 3,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Feather Pixels",
+              "type": "integer"
+            },
+            "depth_tolerance": {
+              "default": 0.002,
+              "exclusiveMinimum": 0.0,
+              "maximum": 0.02,
+              "title": "Depth Tolerance",
+              "type": "number"
+            },
+            "max_photo_size": {
+              "default": 2048,
+              "maximum": 4096,
+              "minimum": 64,
+              "title": "Max Photo Size",
+              "type": "integer"
+            }
+          },
+          "title": "ProjectionOptions",
+          "type": "object"
+        }
+      },
+      "controls": [
+        "asset_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {
+        "mesh": "mesh_glb"
+      }
+    }
+  },
+  "controls": {
+    "pause": true,
+    "resume": true,
+    "cancel": true,
+    "checkpoint": true
+  },
+  "output_precisions": {
+    "high": {
+      "effective": "high",
+      "pipeline_type": "1024_cascade"
+    }
+  },
+  "camera": {
+    "automatic": "moge-2-vitl",
+    "manual_fov_unit": "radians"
+  },
+  "multiview": {
+    "available": true,
+    "camera_matrix": "camera_to_world",
+    "input_profiles": {
+      "automatic": {
+        "view_counts": [
+          1,
+          4
+        ],
+        "camera_source": "da3",
+        "camera_scope": "full",
+        "primary_selectable": true
+      },
+      "calibrated": {
+        "max_views": 16,
+        "requires_poses": true,
+        "primary_selectable": true
+      },
+      "four_view": {
+        "view_counts": [
+          4
+        ],
+        "roles": [
+          "front",
+          "right",
+          "back",
+          "left"
+        ],
+        "camera_source": "nominal",
+        "camera_scope": "layout",
+        "primary_role": "front"
+      }
+    },
+    "default_input_profile": "auto",
+    "automatic_requires_foreground_alpha": true,
+    "primary_view_field": "primary_view_id",
+    "max_views": 16,
+    "native_flow": true,
+    "shape_mode": "native_flow",
+    "texture_mode": "native_flow",
+    "uses_poses": true
+  },
+  "shape_encoder": {
+    "available": true,
+    "texture_input": "mesh_glb"
+  },
+  "input_refs": true,
+  "server_version": "2.0.0",
+  "api_schema": "image-to-3d/v2",
+  "artifact_contract": "result.output.artifacts"
+}

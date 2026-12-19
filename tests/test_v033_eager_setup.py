@@ -17,7 +17,7 @@ with TemporaryDirectory() as work:
     private=root/'TiinyAIForBlender'
     envdir=private/'image-prep-py312'
     python=envdir/'bin'/'python'
-    shared=root/'shared-rembg'/'isnet-general-use.onnx'
+    shared=root/'shared-rembg'/'birefnet-general.onnx'
     shared.parent.mkdir()
     shared.write_bytes(b'1'*1000003)
     ops=[]
@@ -33,7 +33,7 @@ with TemporaryDirectory() as work:
         return subprocess.CompletedProcess(cmd,0,'','')
     a._run_prep_command=fake_cmd
     def fake_migrate():
-        private_model=a._model_cache_root()/'isnet-general-use.onnx'
+        private_model=a._model_cache_root()/'birefnet-general.onnx'
         private_model.parent.mkdir(parents=True,exist_ok=True)
         private_model.write_bytes(shared.read_bytes())
         return True

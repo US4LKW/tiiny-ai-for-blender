@@ -1,9 +1,3 @@
-# Ready-to-install Blender Extension
+# Installable releases
 
-**`tiiny_ai_for_blender-0.1.0.zip` is the Blender installer.** Its root contains `blender_manifest.toml`, `__init__.py` and `LICENSE`.
-
-Install via **Blender → Edit → Preferences → Get Extensions → Install from Disk** and select the ZIP without extracting it.
-
-Do not confuse this file with the GitHub-generated **Source code (zip)**. Those files contain the repository source, not the ready-to-install package.
-
-Read the [Complete Illustrated User Guide](../docs/USER_GUIDE.md), the [Release Notes](../RELEASE_NOTES_v0.1.0.md), or [GitHub Publishing Guide](../GITHUB_PUBLISHING_GUIDE.md).
+Download [tiiny_ai_for_blender-0.2.0.zip](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip) and use **Install from Disk** in Blender. The release includes the manifest, extension source, license and platform-compatible Pillow wheels. The previous installer is retained for historical reproducibility.

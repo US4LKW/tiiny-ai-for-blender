@@ -2,10 +2,11 @@
 # Inspired by the open-source Blender MCP project by Siddharth Ahuja (MIT).
 # This edition does not embed an MCP server or connect to commercial model APIs.
 
-EXTENSION_VERSION = (0, 1, 0)
-DEVELOPMENT_BUILD = 'dev-0.3.9'
+EXTENSION_VERSION = (0, 2, 0)
+DEVELOPMENT_BUILD = 'dev-0.4.0'
 # Cache provenance changes independently of the public/development version.
 _IMAGE_PREP_REVISION = 'mask-cleanup-1'
+LOCAL_SEGMENT_MODEL = 'birefnet-general'
 
 import base64
 import copy
@@ -36,7 +37,15 @@ from bpy.props import (BoolProperty, CollectionProperty, EnumProperty, FloatProp
 MODELS = (
     ('Tencent/Hunyuan3d-2.1', 'Hunyuan3D 2.1', 'Tencent Hunyuan 3D on Pocket Lab'),
     ('microsoft/TRELLIS.2-4B', 'TRELLIS.2 4B', 'Microsoft TRELLIS 2 on Pocket Lab'),
+    ('TencentARC/Pixal3D', 'Pixal3D', 'TencentARC Pixal3D on Pocket Lab'),
 )
+MODEL_PREFIX = {MODELS[0][0]: 'hunyuan', MODELS[1][0]: 'trellis', MODELS[2][0]: 'pixal'}
+MODEL_NAMES = {item[0]: item[1] for item in MODELS}
+_MODEL_LOCK = threading.RLock()
+_PENDING_MODEL_SELECTION = queue.Queue()
+_PROBE_SEQUENCE = 0
+_MODEL_SYNCING = False
+_INITIAL_PROBE_KEY = None
 STAGE_INPUTS = {
     'background': ['image'], 'shape': ['image'], 'simplify': ['mesh'],
     'texture': ['image', 'mesh'], 'export': ['material_artifact', 'mesh_glb'],
@@ -107,10 +116,12 @@ CUSTOM_BASE_ITEMS = (
 
 
 def _model_property(model, suffix):
-    return ('trellis_' if 'TRELLIS' in model else 'hunyuan_') + suffix
+    return MODEL_PREFIX.get(model, 'hunyuan') + '_' + suffix
 
 
 def _overrides_active(props, model):
+    if hasattr(props, 'advanced_mode') and not props.advanced_mode:
+        return False
     return props.quality == 'CUSTOM' or bool(getattr(props, _model_property(model, 'overrides'), False))
 
 
@@ -148,6 +159,7 @@ _SETUP_THREAD = None
 _SETUP_TOTAL_STAGES = 6
 _SETUP_AUTO_SCHEDULED = False
 _IMAGE_SELECTIONS = {}  # Per-scene, session-authorized source image paths
+_VIEW_SELECTIONS = {}  # Per-scene, session-authorized multiview paths
 
 
 def _ui_message_lines(message, width=29, max_lines=2):
@@ -187,7 +199,7 @@ _SETUP_STEP_LABELS = {
     2: 'Checking Python 3.12',
     3: 'Installing Pillow',
     4: 'Installing CPU packages',
-    5: 'Preparing ISNet weights',
+    5: 'Preparing BiRefNet weights',
     6: 'Verifying local tools',
 }
 
@@ -325,14 +337,14 @@ def _image_prep_environment():
     return {**os.environ, 'U2NET_HOME': cache, 'REMBG_HOME': cache}
 
 
-def _cached_private_model(model='isnet-general-use'):
+def _cached_private_model(model=LOCAL_SEGMENT_MODEL):
     root = _model_cache_root()
     return next((candidate for candidate in (
         root / (model + '.onnx'), root / 'models' / model / (model + '.onnx'),
     ) if candidate.is_file() and candidate.stat().st_size > 1000000), None)
 
 
-def _prep_install_status(segment_model='isnet-general-use'):
+def _prep_install_status(segment_model=LOCAL_SEGMENT_MODEL):
     """Read-only indicators. Model existence alone never proves ONNX load success."""
     envdir, interpreter = _image_prep_runtime()
     ready = _image_prep_home() / '.tiiny-setup-complete'
@@ -349,9 +361,9 @@ def _copy_shared_weights_once():
     """Reuse old downloads without ever deleting the old shared rembg data."""
     if _cached_private_model():
         return False
-    model = 'isnet-general-use.onnx'
+    model = LOCAL_SEGMENT_MODEL + '.onnx'
     shared = [Path.home() / '.u2net' / model,
-              Path.home() / '.rembg' / 'models' / 'isnet-general-use' / model]
+              Path.home() / '.rembg' / 'models' / LOCAL_SEGMENT_MODEL / model]
     for source in shared:
         try:
             if source.is_file() and source.stat().st_size > 1000000:
@@ -383,19 +395,19 @@ def _setup_worker():
             _ensure_image_prep_python(need_rembg=False, setup_stage=True)
             _setup_update(4, 'Checking/installing CPU segmentation packages')
             interpreter, _ = _ensure_image_prep_python(need_rembg=True, setup_stage=True)
-            _setup_update(5, 'Preparing ISNet model weights')
+            _setup_update(5, 'Preparing BiRefNet model weights')
             if _copy_shared_weights_once():
-                _prep_log('Copied already downloaded shared ISNet weights into the private add-on cache')
+                _prep_log('Copied already downloaded shared BiRefNet weights into the private add-on cache')
             # new_session downloads, verifies and loads the ONNX model (one-time check).
             script = ("from rembg import new_session; "
-                      "new_session('isnet-general-use'); "
+                      + "new_session(%r); " % LOCAL_SEGMENT_MODEL +
                       "print('TIINY_MODEL_READY', flush=True)")
             result = _run_image_prep_process([str(interpreter), '-c', script], 1800)
             if result.returncode != 0:
                 detail = (result.stderr or result.stdout or 'No error text')[-450:].replace('\n',' ')
-                raise RuntimeError('ISNet download or model validation failed: ' + detail)
+                raise RuntimeError('BiRefNet download or model validation failed: ' + detail)
             if not _cached_private_model():
-                raise RuntimeError('ISNet reported success but no private ONNX weights were found')
+                raise RuntimeError('BiRefNet reported success but no private ONNX weights were found')
             _setup_update(6, 'Verifying installed image-preparation tools')
             (_image_prep_home() / '.tiiny-setup-complete').write_text('ready\n', encoding='ascii')
             _setup_update(6, 'Local image tools ready (100%)', state='ok')
@@ -458,7 +470,11 @@ def _on_local_tools_toggle(self, context):
             if scene is not None and hasattr(scene, 'tiiny_settings'):
                 _queue_auto_prepare(context)
         else:
-            _status_set('prep', state='not_ready', message='Direct image mode: no local processing')
+            _status_set('prep', state='not_ready', message='Local AI disabled; Tiiny or original image available')
+            if scene is not None and hasattr(scene, 'tiiny_settings') and hasattr(scene.tiiny_settings, 'background_mode'):
+                if scene.tiiny_settings.background_mode == 'LOCAL':
+                    scene.tiiny_settings.background_mode = 'AUTO'
+                _queue_auto_prepare(context)
             # An installer already running completes safely. The resulting tools
             # remain unused until this preference is enabled again.
     except (RuntimeError, AttributeError, KeyError, ReferenceError):
@@ -484,14 +500,14 @@ def _draw_local_setup(layout, compact=False):
         state = 'ok'
     if state == 'ok':
         layout.progress(factor=1.0, type='BAR', text='Tools ready: 100%')
-        layout.label(text='ISNet ready (cached)', icon='CHECKMARK')
+        layout.label(text='BiRefNet ready (cached)', icon='CHECKMARK')
     elif state in ('working', 'queued'):
         phase = max(0, min(_SETUP_TOTAL_STAGES - 1, int(status.get('phase') or 0)))
         layout.progress(factor=min(.95, phase / _SETUP_TOTAL_STAGES),
                         type='BAR', text='Tools setup: %d/%d' % (phase, _SETUP_TOTAL_STAGES))
         layout.label(text=_SETUP_STEP_LABELS.get(phase, 'Starting local setup'), icon='TIME')
         if phase == 5:
-            layout.label(text='Checking cached ISNet' if installed['weights'] and installed['validated'] else
+            layout.label(text='Checking cached BiRefNet' if installed['weights'] and installed['validated'] else
                          'First download may take time', icon='INFO')
             layout.label(text='Download % is unavailable', icon='INFO')
         started = status.get('started_at')
@@ -749,6 +765,8 @@ def _prep_signature(settings):
         'image', 'model', 'remove_bg', 'segment_model', 'canvas',
         'occupancy', 'smart_crop', 'upscale')}
     fields['prep_revision'] = _IMAGE_PREP_REVISION
+    if 'background_mode' in settings:
+        fields.update({k: settings.get(k) for k in ('background_mode', 'postprocess', 'local_ready', 'force_segment', 'center', 'resize', 'model_build', 'preserve_frame')})
     fields['clean_mask'] = bool(settings.get('clean_mask', True))
     fields['clean_existing_alpha'] = bool(settings.get('clean_existing_alpha', False))
     # The destination is part of the cache key. Never reuse a preview from an old folder.
@@ -761,7 +779,7 @@ def _effective_canvas(settings):
     if settings['canvas'] != 'AUTO':
         return int(settings['canvas'])
     # Conservative app-side preprocessing defaults (not claimed Tiiny API limits).
-    return 1024 if 'TRELLIS' in settings['model'] else 512
+    return 512 if MODEL_PREFIX.get(settings['model']) == 'hunyuan' else 1024
 
 
 def _image_prep_runtime():
@@ -858,7 +876,7 @@ def _ensure_image_prep_python(need_rembg=False, message_callback=None, stage_cal
     """Install packages once and run directly thereafter, without uv network resolution.
 
     ONNX weights are stored in this add-on's private cache. The background
-    installer prefetches ISNet; optional segmentation models remain on-demand.
+    installer prefetches BiRefNet; optional segmentation models remain on-demand.
     """
     envdir, interpreter = _image_prep_runtime()
     with _IMAGE_PREP_ENV_LOCK:
@@ -891,14 +909,222 @@ def _ensure_image_prep_python(need_rembg=False, message_callback=None, stage_cal
         return interpreter, rembg_marker.is_file()
 
 
-def _prepare_image(settings, message_callback=None, stage_callback=None):
+def _resolved_background(settings):
+    mode = settings.get('background_mode', 'AUTO')
+    if mode == 'NONE' or not settings.get('remove_bg', True):
+        return 'NONE'
+    if mode in ('AUTO', 'LOCAL'):
+        return 'LOCAL' if settings.get('local_ready', False) else 'TIINY'
+    return 'TIINY'
+
+
+_LOCAL_SEGMENT_SCRIPT = r"""
+import sys
+from PIL import Image, ImageOps
+from rembg import new_session, remove
+image = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGBA')
+mask = remove(image, session=new_session(sys.argv[3]), only_mask=True).convert('L')
+if mask.size != image.size or mask.getbbox() is None:
+    raise RuntimeError('Local AI returned an invalid foreground mask')
+image.putalpha(mask)
+image.save(sys.argv[2], format='PNG')
+"""
+
+
+def _remote_background(settings, source, jid=None, callback=None):
+    base, key, model = settings['base'], settings['key'], settings['model']
+    if not jid:
+        _load_selected_model(base, key, model, lambda message, **kw: callback(message) if callback else None)
+    caps = _get_caps(base, key, model)
+    if 'background' not in (caps.get('stages') or []):
+        raise RuntimeError('The selected Tiiny model does not advertise background removal')
+    files = {'image': (source.name, source.read_bytes(), mimetypes.guess_type(source.name)[0] or 'image/png')}
+    submit = _job_request(jid, 'POST', base, key, '/v1/3d/tasks', model=model,
+                          fields={'stage': 'background', 'params': json.dumps({'return_mask': True})}, files=files, timeout=90)
+    tid = submit.get('task_id')
+    if not tid:
+        raise RuntimeError('Tiiny did not return a background task ID')
+    path = '/v1/3d/tasks/' + urlparse.quote(str(tid), safe='')
+    deadline = time.monotonic() + 300
+    try:
+        while time.monotonic() < deadline:
+            _check_cancelled(jid)
+            state = _job_request(jid, 'GET', base, key, path, model=model, timeout=25)
+            if callback:
+                callback('Tiiny background: ' + str(state.get('message') or state.get('status')))
+            if state.get('status') == 'completed':
+                if jid:
+                    _job_set(jid, remote_task_status='completed')
+                output = (state.get('result') or {}).get('output') or {}
+                artifacts = output.get('artifacts') or []
+                image = next((a for a in artifacts if a.get('artifact_type') == 'image'), None)
+                payload = output.get((image or {}).get('payload_key', 'image'))
+                if isinstance(payload, str) and payload:
+                    return base64.b64decode(payload.split(',')[-1])
+                if image and image.get('artifact_id'):
+                    return _job_request(jid, 'GET', base, key, path + '/artifacts/' + urlparse.quote(str(image['artifact_id']), safe=''), model=model, raw=True, timeout=90)
+                raise RuntimeError('Tiiny background stage returned no RGBA image')
+            if state.get('status') in ('failed', 'error', 'cancelled'):
+                raise RuntimeError('Tiiny background removal: ' + str(state.get('error') or state.get('message') or state.get('status')))
+            if jid:
+                _cancel_event(jid).wait(_POLL_INTERVAL)
+            else:
+                time.sleep(_POLL_INTERVAL)
+        raise RuntimeError('Tiiny background removal timed out')
+    except Exception:
+        if jid:
+            _start_remote_cancel(jid, base, key, model, tid)
+        else:
+            try:
+                _request('POST', base, key, path + '/cancel', model=model, timeout=5)
+            except Exception:
+                pass
+        raise
+
+
+def _postprocess_image(src, settings, fresh_mask, original_size):
+    """Pillow-only operations. The optional segmentation environment is not used."""
+    from PIL import Image
+    existing_alpha = src.getchannel('A').getextrema()[0] < 250
+    cleanup = {'status': 'disabled', 'removed_pixels': 0, 'applied': False}
+    cleaned = False
+    if settings.get('clean_mask', True) and (fresh_mask or (existing_alpha and settings.get('clean_existing_alpha', False))):
+        namespace = {}
+        exec(_MASK_CLEANUP_SCRIPT, namespace)
+        alpha, cleanup = namespace['clean_soft_mask'](src.getchannel('A'))
+        src.putalpha(alpha)
+        cleaned = True
+    bbox = (0, 0, src.width, src.height)
+    preserve_frame = settings.get('preserve_frame', False)
+    if settings.get('smart_crop', True) and existing_alpha and not preserve_frame:
+        alpha = src.getchannel('A').point(lambda v: 255 if v > (0 if cleaned else 20) else 0)
+        bounds = alpha.getbbox()
+        if bounds is None:
+            raise RuntimeError('Foreground mask is empty')
+        x0, y0, x1, y1 = bounds
+        margin = max(2, round(max(x1-x0, y1-y0)*.02))
+        bbox = (max(0,x0-margin), max(0,y0-margin), min(src.width,x1+margin), min(src.height,y1+margin))
+        src = src.crop(bbox)
+    canvas_size = _effective_canvas(settings)
+    center = settings.get('center', True) and not preserve_frame
+    resize = settings.get('resize', True) and not preserve_frame
+    scale = 1.0
+    if resize:
+        scale = max(8, round(canvas_size * settings.get('occupancy', .85))) / max(src.size)
+        if not settings.get('upscale', True):
+            scale = min(1., scale)
+        size = (max(1, round(src.width*scale)), max(1, round(src.height*scale)))
+        if size != src.size:
+            src = src.resize(size, Image.Resampling.LANCZOS)
+    object_size = list(src.size)
+    if center:
+        if max(src.size) > canvas_size:
+            raise RuntimeError('The image does not fit the selected canvas. Enable resizing or choose a larger canvas.')
+        canvas = Image.new('RGBA', (canvas_size, canvas_size), (0,0,0,0) if existing_alpha else (255,255,255,255))
+        canvas.alpha_composite(src, ((canvas_size-src.width)//2, (canvas_size-src.height)//2))
+        src = canvas
+    if existing_alpha:
+        src.paste((0,0,0,0), mask=src.getchannel('A').point(lambda v: 255 if v == 0 else 0))
+    return src, {'prep_revision': _IMAGE_PREP_REVISION, 'mask_cleanup': cleanup, 'alpha_encoding': 'straight',
+                 'original_size': original_size, 'canvas': list(src.size), 'object_size': object_size,
+                 'object_bbox': list(bbox), 'already_transparent': existing_alpha, 'upscale_factor': round(scale, 3),
+                 'warning': 'Upscaling cannot restore lost source detail' if scale > 2 else None}
+
+
+def _prepare_reference(settings, message_callback=None, stage_callback=None, jid=None):
+    """Choose segmentation and post-processing independently, with per-view caching."""
+    source = Path(settings['image'])
+    mode = _resolved_background(settings)
+    postprocess = settings.get('postprocess', True)
+    signature = _prep_signature(settings)
+    if mode == 'NONE' and not postprocess:
+        try:
+            from PIL import Image
+            with Image.open(source) as image:
+                size = list(image.size)
+        except ImportError:
+            size = None
+        return source, signature, {'canvas': size, 'background_backend': 'NONE', 'postprocess': False, 'mask': None}
+    from PIL import Image, ImageOps
+    target = Path(settings['output_dir']) / 'prepared' / ('tiiny_prepared_' + signature + '.png')
+    reportpath = target.with_suffix('.prep.json')
+    if target.is_file() and reportpath.is_file():
+        report = json.loads(reportpath.read_text(encoding='utf-8'))
+        if report.get('requested_background') == mode:
+            return target, signature, report
+    target.parent.mkdir(parents=True, exist_ok=True)
+    def notice(message):
+        _prep_notice(message_callback, stage_callback, 4, message)
+        _check_cancelled(jid)
+    with Image.open(source) as original:
+        src = ImageOps.exif_transpose(original).convert('RGBA')
+    original_size = list(src.size)
+    already_alpha = src.getchannel('A').getextrema()[0] < 250
+    fresh_mask = False
+    actual = 'EXISTING_ALPHA' if already_alpha else 'NONE'
+    if mode != 'NONE' and (not already_alpha or settings.get('force_segment')):
+        tmp = target.with_name(target.stem + '.segment.png')
+        try:
+            if mode == 'LOCAL':
+                try:
+                    notice('Removing background with local AI')
+                    with _BACKGROUND_TOOLS_LOCK:
+                        interpreter, _ = _ensure_image_prep_python(need_rembg=True)
+                        result = _run_image_prep_process([str(interpreter), '-c', _LOCAL_SEGMENT_SCRIPT,
+                            str(source), str(tmp), settings.get('segment_model', LOCAL_SEGMENT_MODEL)], 1200)
+                    if result.returncode or not tmp.is_file():
+                        raise RuntimeError('Local background removal failed: ' + result.stderr[-250:])
+                    actual = 'LOCAL'
+                except InterruptedError:
+                    raise
+                except Exception:
+                    if settings.get('background_mode') != 'AUTO':
+                        raise
+                    notice('Local AI failed; using Tiiny background removal')
+                    mode = 'TIINY'
+            if mode == 'TIINY':
+                notice('Removing background on Tiiny')
+                tmp.write_bytes(_remote_background(settings, source, jid, notice))
+                actual = 'TIINY'
+            with Image.open(tmp) as segmented:
+                src = segmented.convert('RGBA')
+            if src.getchannel('A').getextrema()[0] == 255 or src.getchannel('A').getbbox() is None:
+                raise RuntimeError('Background removal did not return a usable foreground mask')
+            fresh_mask = True
+        finally:
+            tmp.unlink(missing_ok=True)
+    _check_cancelled(jid)
+    if postprocess:
+        notice('Cleaning mask and preparing the image')
+        src, report = _postprocess_image(src, settings, fresh_mask, original_size)
+    else:
+        report = {'canvas': list(src.size), 'original_size': original_size, 'mask_cleanup': {'status': 'disabled'}}
+    report.update(background_backend=actual, requested_background=_resolved_background(settings),
+                  postprocess=postprocess, already_transparent=already_alpha, segmentation_applied=fresh_mask,
+                  segmentation_model=settings.get('segment_model', LOCAL_SEGMENT_MODEL) if actual == 'LOCAL' else 'BiRefNet' if actual == 'TIINY' else None)
+    tmp = target.with_name(target.stem + '.tmp.png')
+    src.save(tmp, format='PNG')
+    tmp.replace(target)
+    mask_path = target.with_name(target.stem + '_mask.png')
+    if src.getchannel('A').getextrema()[0] < 250:
+        src.getchannel('A').save(mask_path, format='PNG')
+        report['mask'] = mask_path.name
+    else:
+        report['mask'] = None
+    reportpath.write_text(json.dumps(report, indent=2), encoding='utf-8')
+    return target, signature, report
+
+
+def _prepare_image(settings, message_callback=None, stage_callback=None, jid=None):
     """Create an alpha-masked, centred square PNG, retaining source photo.
 
     Package installations happen only at first use; subsequent preparations run
     an already installed Python executable directly, without contacting PyPI.
-    The default ISNet weights are preinstalled on add-on startup. If that
+    The default BiRefNet weights are preinstalled on add-on startup. If that
     private cache is removed, rembg may fetch the model again on demand.
     """
+    if 'background_mode' in settings:
+        return _prepare_reference(settings, message_callback, stage_callback, jid)
     if not settings.get('use_local_image_tools', True):
         raise RuntimeError('Local image tools disabled. Use the selected image directly.')
     _prep_notice(message_callback, stage_callback, 1, 'Checking source image and prepared-image cache')
@@ -981,6 +1207,11 @@ def _prep_worker(settings):
         def progress(phase, message):
             _status_set('prep', state='working', signature=signature, phase=phase,
                         started_at=started_at, message=message)
+        if settings.get('views'):
+            for i, view in enumerate(settings['views']):
+                local = dict(settings, image=view['path'], views=[])
+                progress(2, 'Preparing view %d/%d' % (i+1, len(settings['views'])))
+                _prepare_image(local, stage_callback=progress)
         target, signature, report = _prepare_image(settings, stage_callback=progress)
         _status_set('prep', state='waiting_preview', signature=signature, phase=7,
                     started_at=started_at, message='PNG saved. Loading Blender preview...', report=report)
@@ -1017,7 +1248,7 @@ def _data(body):
     if body.get('success') is False or body.get('status') == 'error':
         raise RuntimeError('Tiiny returned an error: ' + str(body.get('error') or body.get('message'))[:300])
     result = body.get('data', body)
-    if not isinstance(result, dict):
+    if not isinstance(result, (dict, list)):
         raise RuntimeError('Unexpected Tiiny response.data')
     return result
 
@@ -1030,25 +1261,30 @@ def _multipart(fields, files):
         out.extend(('--' + boundary + '\r\nContent-Disposition: form-data; name="%s"\r\n\r\n' % field).encode())
         out.extend(str(value).encode('utf-8'))
         out.extend(b'\r\n')
-    for field, (filename, blob, mime) in files.items():
-        safe_filename = re.sub(r'[\r\n"\\]', '_', str(filename))
-        out.extend(('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\n'
-                    'Content-Type: %s\r\n\r\n' % (boundary, field, safe_filename, mime)).encode('utf-8'))
-        out.extend(blob)
-        out.extend(b'\r\n')
+    for field, value in files.items():
+        entries = value if isinstance(value, list) else [value]
+        for filename, blob, mime in entries:
+            safe_filename = re.sub(r'[\r\n"\\]', '_', str(filename))
+            out.extend(('--%s\r\nContent-Disposition: form-data; name="%s"; filename="%s"\r\n'
+                        'Content-Type: %s\r\n\r\n' % (boundary, field, safe_filename, mime)).encode('utf-8'))
+            out.extend(blob)
+            out.extend(b'\r\n')
     out.extend(('--' + boundary + '--\r\n').encode())
     return bytes(out), 'multipart/form-data; boundary=' + boundary
 
 
 def _request(method, base, key, path, model='', fields=None, files=None,
-             timeout=40, raw=False):
+             timeout=40, raw=False, json_body=None):
     base = _normalize_base(base)
     if not (key or '').strip():
         raise ValueError('Enter your Tiiny API key')
     query = ('?model=' + urlparse.quote(model, safe='')) if model else ''
     data = None
     headers = {'Authorization': 'Bearer ' + key, 'Accept': 'application/json'}
-    if fields is not None:
+    if json_body is not None:
+        data = json.dumps(json_body).encode('utf-8')
+        headers['Content-Type'] = 'application/json'
+    elif fields is not None:
         data, content_type = _multipart(fields, files or {})
         headers['Content-Type'] = content_type
     request = urlrequest.Request(base + path + query, data=data, headers=headers, method=method)
@@ -1069,7 +1305,7 @@ def _request(method, base, key, path, model='', fields=None, files=None,
             if code == 502:
                 raise RuntimeError('Tiiny HTTP 502: unlock TiinyOS after restart') from None
             if code == 503:
-                raise RuntimeError('3D model unavailable (HTTP 503): load it in TiinyOS') from None
+                raise RuntimeError('3D model unavailable (HTTP 503): load the selected engine') from None
             msg = exc.read(420).decode('utf-8', 'replace').replace('\n', ' ')
             raise RuntimeError('Tiiny HTTP %s: %s' % (code, msg)) from None
         finally:
@@ -1087,6 +1323,8 @@ def _request(method, base, key, path, model='', fields=None, files=None,
 
 def _get_caps(base, key, model):
     caps = _request('GET', base, key, '/v1/3d/capabilities', model=model, timeout=25)
+    if not isinstance(caps, dict):
+        raise RuntimeError('Unexpected model capabilities')
     stages = caps.get('stages') or []
     if not isinstance(stages, list) or 'shape' not in stages:
         raise RuntimeError('Selected 3D model does not expose the shape stage')
@@ -1108,48 +1346,149 @@ def _caps_get(identity, model):
         return _CAPABILITIES.get((identity, model))
 
 
-def _probe_worker(kind, base, key, model, identity):
-    if kind == 'connection':
-        try:
-            _request('GET', base, key, '/api/v1/sys/status', timeout=15)
-            _status_set('connection', identity=identity, state='ok',
-                        message='Connected; API key accepted', at=time.strftime('%H:%M:%S'))
-        except Exception as exc:
-            _status_set('connection', identity=identity, state='error',
-                        message=str(exc), at=time.strftime('%H:%M:%S'))
+def _model_route(model, action):
+    return '/api/v1/models/' + urlparse.quote(model, safe='') + '/' + action
+
+
+def _installed_models(base, key):
+    data = _request('GET', base, key, '/api/v1/models/?including_downloading=false', timeout=15)
+    if not isinstance(data, list):
+        raise RuntimeError('Unexpected installed model list from Tiiny')
+    return {m.get('id') or m.get('model_id'): m for m in data if isinstance(m, dict)}
+
+
+def _running_models(base, key):
+    data = _request('GET', base, key, '/api/v1/models/running', timeout=15)
+    if not isinstance(data, dict):
+        raise RuntimeError('Unexpected running model list from Tiiny')
+    instances = data.get('instances') or {}
+    return {m['model_id']: m for m in instances.get('running', []) if m.get('model_id')}
+
+
+def _ready_model(instances, model):
+    return instances.get(model, {}).get('status') in ('running', 'ready')
+
+
+def _model_missing(model):
+    return '%s is not installed. Download it from the Model Store using TiinyOS or Tiiny CLI.' % MODEL_NAMES.get(model, model)
+
+
+def _load_selected_model(base, key, model, progress=None, cancelled=None):
+    """Make room and load only the selected engine, using Tiiny's own NPU plan."""
+    def notify(message, **values):
+        if progress:
+            progress(message, **values)
+        if cancelled:
+            cancelled()
+    with _MODEL_LOCK:
+        installed = _installed_models(base, key)
+        if model not in installed or installed[model].get('status') in ('not_downloaded', 'downloading', 'error'):
+            raise RuntimeError(_model_missing(model))
+        if _ready_model(_running_models(base, key), model):
             return
-        # Checking an unloaded model must not turn a valid API key into an error.
-        _status_set('model', identity=identity, model=model, state='checking',
-                    message='Reading model capabilities...')
+        notify('Checking available NPU memory')
+        plan = _request('GET', base, key, _model_route(model, 'unload_candidate'), timeout=20)
+        notify('NPU: %s%% required, %s%% available' % (plan.get('npu_required', '?'), plan.get('npu_available', '?')),
+               npu_required=plan.get('npu_required'), npu_available=plan.get('npu_available'))
+        if plan.get('unload_required'):
+            # A resident model can be unloaded, but interrupting an active task
+            # from another application is not required for a normal model switch.
+            npu = _request('GET', base, key, '/api/v1/npu/status', timeout=20)
+            active = {m.get('model_name') for app in npu.get('occupants', [])
+                      for m in app.get('activate_model', []) if m.get('active_request_count') or m.get('active_tasks')}
+            candidates = list(dict.fromkeys(plan.get('model_id') or []))
+            if not candidates or model in candidates:
+                raise RuntimeError('Not enough NPU memory; Tiiny returned no usable unload plan')
+            if active and (active.intersection(candidates) or not active.issubset(_running_models(base, key))):
+                raise RuntimeError('NPU memory is occupied by an active task. Wait for it to finish, then retry.')
+            for other in candidates:
+                notify('Unloading %s to make NPU memory available' % other)
+                _request('POST', base, key, _model_route(other, 'stop'), json_body={}, timeout=180)
+            deadline = time.monotonic() + 120
+            while True:
+                notify('Waiting for available NPU memory')
+                plan = _request('GET', base, key, _model_route(model, 'unload_candidate'), timeout=20)
+                if not plan.get('unload_required'):
+                    break
+                if time.monotonic() >= deadline:
+                    raise RuntimeError('NPU memory is still occupied after unloading; retry when Tiiny is ready')
+                time.sleep(2)
+        notify('Loading %s into NPU' % MODEL_NAMES.get(model, model))
+        _request('POST', base, key, _model_route(model, 'launch'), json_body={'model_id': model}, timeout=120)
+        deadline = time.monotonic() + 600
+        while time.monotonic() < deadline:
+            notify('Waiting for %s to become ready' % MODEL_NAMES.get(model, model))
+            if _ready_model(_running_models(base, key), model):
+                return
+            time.sleep(2)
+        raise RuntimeError('Model did not become ready within ten minutes')
+
+
+def _probe_worker(kind, base, key, model, identity, sequence=None):
+    requested = model
+    def current():
+        if sequence is not None and sequence != _PROBE_SEQUENCE:
+            raise InterruptedError('Model selection changed')
     try:
-        caps = _get_caps(base, key, model)
-        with _LOCK:
-            _CAPABILITIES[(identity, model)] = {'caps': caps, 'checked_at': time.time()}
-        stages = caps.get('stages') or []
-        missing = [s for s in ('texture', 'export') if s not in stages]
-        message = ('3D + PBR ready' if not missing else
-                   'PBR unavailable: ' + ', '.join(missing))
-        _status_set('model', identity=identity, model=model,
-                    state='warning' if missing else 'ok', message=message,
-                    at=time.strftime('%H:%M:%S'))
-        _status_set('connection', identity=identity, state='ok',
+        current()
+        installed = _installed_models(base, key)
+        available = [mid for mid, *_ in MODELS if mid in installed and installed[mid].get('status') not in ('downloading', 'error', 'not_downloaded')]
+        _status_set('connection', identity=identity, state='ok', installed=available,
                     message='Connected; API key accepted', at=time.strftime('%H:%M:%S'))
+        if kind == 'connection' and model not in available and available:
+            model = available[0]
+            _PENDING_MODEL_SELECTION.put((identity, requested, model, sequence))
+        if model not in available:
+            message = _model_missing(model) if available else 'No supported 3D model is installed. Download Hunyuan3D, TRELLIS.2 or Pixal3D from the Model Store using TiinyOS or Tiiny CLI.'
+            _status_set('model', identity=identity, model=model, state='error', message=message, missing_model=True, no_supported_models=not available)
+            return
+        def progress(message, **values):
+            current()
+            _status_set('model', identity=identity, model=model, state='checking', message=message, missing_model=False, **values)
+        with _MODEL_LOCK:
+            current()
+            if any(j.get('state') in ('queued', 'running', 'importing') for j in _JOBS.values()):
+                if not _ready_model(_running_models(base, key), model):
+                    raise RuntimeError('A generation job is active. Finish it before switching models.')
+            _load_selected_model(base, key, model, progress, current)
+            caps = _get_caps(base, key, model)
+            current()
+            with _LOCK:
+                _CAPABILITIES[(identity, model)] = {'caps': caps, 'checked_at': time.time()}
+        stages = caps.get('stages') or []
+        missing = [stage for stage in ('texture', 'export') if stage not in stages]
+        memory = {}
+        try:
+            budget = _request('GET', base, key, _model_route(model, 'unload_candidate'), timeout=15)
+            memory = {name:budget.get(name) for name in ('npu_used', 'npu_available', 'npu_required')}
+        except (RuntimeError, ValueError, AttributeError):
+            pass
+        _status_set('model', identity=identity, model=model, state='warning' if missing else 'ok',
+                    message='PBR unavailable: ' + ', '.join(missing) if missing else '3D + PBR ready', at=time.strftime('%H:%M:%S'), missing_model=False, **memory)
+    except InterruptedError:
+        return
     except Exception as exc:
-        _status_set('model', identity=identity, model=model,
-                    state='error', message=str(exc), at=time.strftime('%H:%M:%S'))
+        if sequence is not None and sequence != _PROBE_SEQUENCE:
+            return
+        if _status_get('connection').get('identity') != identity or _status_get('connection').get('state') != 'ok':
+            _status_set('connection', identity=identity, state='error', message=str(exc), at=time.strftime('%H:%M:%S'))
+        _status_set('model', identity=identity, model=model, state='error', message=str(exc), at=time.strftime('%H:%M:%S'))
 
 
 def _start_probe(kind, context):
+    global _PROBE_SEQUENCE, _INITIAL_PROBE_KEY
     pref = context.preferences.addons[__name__].preferences
     model = pref.tiiny_model
     base, key = pref.tiiny_api_url, pref.tiiny_api_key
     fingerprint = _identity(base, key)
+    _PROBE_SEQUENCE += 1
+    if kind == 'connection' and key.strip():
+        _INITIAL_PROBE_KEY = fingerprint
     if not key.strip():
         _status_set(kind, identity=fingerprint, model=model, state='error', message='Enter your API key')
         return
-    _status_set(kind, identity=fingerprint, model=model,
-                state='checking', message='Checking local Tiiny API...')
-    threading.Thread(target=_probe_worker, args=(kind, base, key, model, fingerprint), daemon=True).start()
+    _status_set(kind, identity=fingerprint, model=model, state='checking', message='Checking local Tiiny API...', missing_model=False)
+    threading.Thread(target=_probe_worker, args=(kind, base, key, model, fingerprint, _PROBE_SEQUENCE), daemon=True).start()
 
 
 def _draw_status(layout, kind, pref, model=''):
@@ -1160,9 +1499,15 @@ def _draw_status(layout, kind, pref, model=''):
         return
     icon = {'ok': 'CHECKMARK', 'checking': 'TIME', 'error': 'ERROR', 'warning': 'INFO'}.get(state.get('state'), 'QUESTION')
     msg = state.get('message') or ''
-    # Show short status, full details in info status after clicking the button.
-    for i, line in enumerate(_ui_message_lines(msg)):
-        layout.label(text=line, icon=icon if i == 0 else 'NONE')
+    if kind == 'model' and state.get('missing_model'):
+        layout.label(text='No supported model installed' if state.get('no_supported_models') else 'Selected model is not installed', icon='ERROR')
+        layout.label(text='Download from Model Store')
+        layout.label(text='using TiinyOS or Tiiny CLI.')
+    else:
+        for i, line in enumerate(_ui_message_lines(msg)):
+            layout.label(text=line, icon=icon if i == 0 else 'NONE')
+    if kind == 'model' and state.get('npu_available') is not None:
+        layout.label(text='NPU free: %s%%' % state['npu_available'], icon='INFO')
     if state.get('state') not in ('checking', '') and state.get('at'):
         layout.label(text='Checked %s (not live)' % state['at'], icon='TIME')
 
@@ -1172,11 +1517,13 @@ def _on_pref_model_change(self, context):
     try:
         if context is not None and getattr(context, 'scene', None):
             props = context.scene.tiiny_settings
-            name = 'trellis_quality' if 'TRELLIS' in self.tiiny_model else 'hunyuan_quality'
+            name = _model_property(self.tiiny_model, 'quality')
             props.quality = getattr(props, name, 'STANDARD') or 'STANDARD'
+            if hasattr(props, 'view_mode'):
+                props.view_mode = getattr(props, _model_property(self.tiiny_model, 'view_mode'), 'SINGLE')
             _invalidate_prepared(props)
             _queue_auto_prepare(context)  # Only when the user selected a source this session.
-        if context is not None and self.tiiny_api_key.strip():
+        if context is not None and self.tiiny_api_key.strip() and not _MODEL_SYNCING:
             _start_probe('model', context)
     except (AttributeError, RuntimeError, KeyError, ReferenceError):
         pass
@@ -1245,7 +1592,7 @@ def _normalize_schema_entry(key, schema):
                 break
     default = fields.get('default', fields.get('default_value'))
     dtype = str(fields.get('type', fields.get('data_type', ''))).lower()
-    options = _enum_values(fields)
+    options = [fields['const']] if 'const' in fields else _enum_values(fields)
     if options:
         kind = 'enum'
     elif dtype in ('int', 'integer') or (isinstance(default, int) and not isinstance(default, bool)):
@@ -1256,9 +1603,11 @@ def _normalize_schema_entry(key, schema):
         kind = 'bool'
     elif dtype in ('str', 'string', 'text') or isinstance(default, str):
         kind = 'string'
+    elif dtype in ('array', 'object'):
+        kind = 'json'
     else:
         kind = 'unknown'
-    label = fields.get('title') or fields.get('label') or key.replace('_', ' ').title()
+    label = (fields.get('x-ui') or {}).get('label') or fields.get('title') or fields.get('label') or key.replace('_', ' ').title()
     bounds = fields.get('range') or []
     minimum = fields.get('minimum', fields.get('min'))
     maximum = fields.get('maximum', fields.get('max'))
@@ -1284,6 +1633,96 @@ def _top_quality_options(caps):
         if isinstance(options, (list, tuple)):
             result[key] = [v for v in options if isinstance(v, (str, int, float))]
     return {k: v for k, v in result.items() if v}
+
+
+def _resolve_schema(schema, definitions):
+    if not isinstance(schema, dict):
+        return {}
+    ref = schema.get('$ref')
+    if ref and ref.startswith('#/$defs/'):
+        target = definitions.get(ref.rsplit('/', 1)[-1])
+        if isinstance(target, dict):
+            return {**target, **{k: v for k, v in schema.items() if k != '$ref'}}
+    options = schema.get('anyOf') or schema.get('oneOf')
+    if isinstance(options, list):
+        concrete = [v for v in options if isinstance(v, dict) and v.get('type') != 'null']
+        if len(concrete) == 1 and '$ref' in concrete[0]:
+            return {**_resolve_schema(concrete[0], definitions), **{k:v for k,v in schema.items() if k not in ('anyOf', 'oneOf')}}
+    return schema
+
+
+def _flatten_schema(key, schema, definitions):
+    schema = _resolve_schema(schema, definitions)
+    properties = schema.get('properties')
+    if isinstance(properties, dict) and properties:
+        for name, value in properties.items():
+            # Artifact payloads and file inputs are managed by the pipeline.
+            if name in ('material_artifact', 'geometry_artifact', 'shape_artifact', 'mesh_glb', 'projection_bundle', 'projection_image'):
+                continue
+            yield from _flatten_schema(key + '.' + name, value, definitions)
+    else:
+        item = _normalize_schema_entry(key, schema)
+        if '.' in key:
+            item['label'] = key.rsplit('.', 1)[0].replace('_', ' ').replace('.', ' / ').title() + ': ' + item['label']
+        if item['kind'] != 'unknown':
+            yield item
+
+
+def _validate_json_schema(value, schema, definitions, name):
+    raw = _resolve_schema(schema, definitions)
+    choices = raw.get('anyOf') or raw.get('oneOf')
+    if choices:
+        for choice in choices:
+            try:
+                _validate_json_schema(value, choice, definitions, name)
+                return
+            except ValueError:
+                pass
+        raise ValueError(name + ' does not match an allowed schema or range')
+    if 'const' in raw and value != raw['const']:
+        raise ValueError(name + ' must equal ' + str(raw['const']))
+    if raw.get('enum') and value not in raw['enum']:
+        raise ValueError(name + ' has an unsupported option')
+    kind = raw.get('type')
+    valid = {'integer': lambda: isinstance(value, int) and not isinstance(value, bool),
+             'number': lambda: isinstance(value, (int,float)) and not isinstance(value, bool) and math.isfinite(value),
+             'boolean': lambda: isinstance(value, bool), 'string': lambda: isinstance(value,str),
+             'array': lambda: isinstance(value,list), 'object': lambda: isinstance(value,dict), 'null': lambda: value is None}
+    if kind in valid and not valid[kind]():
+        raise ValueError(name + ' requires ' + kind)
+    if isinstance(value, (int,float)) and not isinstance(value, bool):
+        for field, compare in (('minimum',lambda x,y:x>=y),('maximum',lambda x,y:x<=y),('exclusiveMinimum',lambda x,y:x>y),('exclusiveMaximum',lambda x,y:x<y)):
+            if field in raw and not compare(value, raw[field]):
+                raise ValueError('%s does not satisfy %s %s' % (name, field, raw[field]))
+        if raw.get('multipleOf') and not math.isclose(value/raw['multipleOf'], round(value/raw['multipleOf']), abs_tol=1e-9):
+            raise ValueError(name + ' must be a multiple of ' + str(raw['multipleOf']))
+    if isinstance(value, (list,str)):
+        low, high = ('minItems','maxItems') if isinstance(value,list) else ('minLength','maxLength')
+        if (low in raw and len(value)<raw[low]) or (high in raw and len(value)>raw[high]):
+            raise ValueError(name + ' has an invalid length')
+        if isinstance(value,str) and raw.get('pattern') and not re.search(raw['pattern'], value):
+            raise ValueError(name + ' has an invalid format')
+        if isinstance(value,list) and raw.get('items'):
+            for i, item in enumerate(value):
+                _validate_json_schema(item, raw['items'], definitions, '%s[%d]' % (name,i))
+    if isinstance(value,dict):
+        props = raw.get('properties') or {}
+        if any(k not in value for k in raw.get('required',[])):
+            raise ValueError(name + ' is missing required fields')
+        for key,item in value.items():
+            if key in props:
+                _validate_json_schema(item,props[key],definitions,name+'.'+key)
+            elif raw.get('additionalProperties') is False:
+                raise ValueError(name + ' contains an unknown field: ' + key)
+
+
+def _set_nested(params, key, value):
+    parts = key.split('.')
+    for part in parts[:-1]:
+        if not isinstance(params.get(part), dict):
+            params[part] = {}
+        params = params[part]
+    params[parts[-1]] = value
 
 
 def _extract_stage_controls(caps):
@@ -1319,7 +1758,7 @@ def _extract_stage_controls(caps):
             for key, hint in hints.items():
                 if key in names and key not in described:
                     parsed.append({'stage': stage, **_normalize_schema_entry(key, hint)})
-    for stage in ('shape','simplify','texture','export'):
+    for stage in ('shape','simplify','render','texture','export'):
         spec = specs.get(stage)
         if not isinstance(spec, dict):
             continue
@@ -1349,10 +1788,8 @@ def _extract_stage_controls(caps):
             # is managed automatically to avoid overwriting existing files.
             if key in ('seed','target_faces','output_name') or key in global_options:
                 continue
-            item = _normalize_schema_entry(key, definition)
-            if item['kind'] == 'unknown':
-                continue
-            parsed.append({'stage': stage, **item})
+            for item in _flatten_schema(key, definition, spec.get('definitions') or {}):
+                parsed.append({'stage': stage, **item})
     return parsed
 
 
@@ -1400,6 +1837,9 @@ def _quality_direction(options, preset):
 
 
 def _global_preset(caps, preset):
+    if preset == 'STANDARD' and str(caps.get('model', '')).lower() == 'pixal3d':
+        choices = _top_quality_options(caps)
+        return {k:v for k,v in {'output_precision':'high','inference_quality':'balance','asset_quality':'balance'}.items() if v in choices.get(k, [])}
     if preset == 'STANDARD' and _is_trellis_caps(caps):
         # Make this recipe reproducible. Tiiny's own capabilities map
         # standard -> 512; no assumption about the native cascade is made.
@@ -1543,6 +1983,7 @@ def _validate_stage_params(caps, stage, params):
         spec = _normalize_schema_entry(key, raw)
         kind = spec['kind']
         name = '%s.%s' % (stage, key)
+        _validate_json_schema(value, raw, ((caps.get('stage_specs') or {}).get(stage) or {}).get('definitions') or {}, name)
         if kind == 'enum' and value not in spec['choices']:
             raise ValueError('%s no longer accepts %r; refresh model settings' % (name, value))
         if kind == 'int' and (not isinstance(value, int) or isinstance(value, bool)):
@@ -1568,7 +2009,7 @@ def _face_limits(caps):
 
 
 def _geometry_profile(settings):
-    if 'TRELLIS' not in settings.get('model', ''):
+    if MODEL_PREFIX.get(settings.get('model')) not in ('trellis', 'pixal'):
         return 'OFF'
     mode = settings.get('trellis_postprocess', 'OFF')
     if mode not in ('OFF', 'DEFAULT', 'REMESH256', 'REMESH512', 'PRESERVE512'):
@@ -1600,7 +2041,7 @@ def _stage_params(caps, settings, stage, preset):
         # modifiers this runs BEFORE texture/export and can supply a
         # geometry_artifact reference to the export stage.
         cleanup = _geometry_profile(settings)
-        if 'TRELLIS' in settings.get('model','') and cleanup in ('REMESH256', 'REMESH512'):
+        if MODEL_PREFIX.get(settings.get('model')) in ('trellis', 'pixal') and cleanup in ('REMESH256', 'REMESH512'):
             # Only schema-advertised controls are sent (filter at end).
             params['remesh_resolution'] = 256 if cleanup == 'REMESH256' else 512
             params['remesh_closing_iterations'] = 1
@@ -1626,9 +2067,9 @@ def _stage_params(caps, settings, stage, preset):
             declared = None
         for item in overrides:
             if item['stage'] == stage and item['enabled']:
-                if declared is not None and item['param'] not in declared:
+                if declared is not None and item['param'].split('.')[0] not in declared:
                     continue  # Tiiny no longer advertises this custom parameter
-                params[item['param']] = item['value']
+                _set_nested(params, item['param'], item['value'])
         if stage == 'shape' and 'pipeline_type' in params and 'output_precision' in params:
             # An explicit pipeline overrides the preset's precision alias.
             # Two explicit, contradictory overrides are an input error.
@@ -1656,7 +2097,7 @@ def _execution_plan(caps, settings, preset):
             continue
         names = (_top_quality_options(caps) if item['stage'] == 'quality'
                  else _published_stage_names(caps, item['stage']))
-        if item['param'] not in names:
+        if item['param'].split('.')[0] not in names:
             raise ValueError('Enabled override %s.%s is no longer advertised; refresh model settings' %
                              (item['stage'], item['param']))
     geometry_names = _published_stage_names(caps, 'simplify')
@@ -1674,12 +2115,17 @@ def _execution_plan(caps, settings, preset):
             raise ValueError('The selected surface mode is not supported by the current Tiiny schema')
     plan = ['shape'] + (['simplify'] if need_simplify else [])
     if settings.get('texture'):
+        if settings.get('render_conditioning') and 'render' in (caps.get('stages') or []):
+            plan.append('render')
         plan += ['texture', 'export']
     stages = caps.get('stages') or []
     for stage in plan:
         if stage not in stages:
             raise ValueError('Stage %s is not supported by this Tiiny model' % stage)
     params = {stage: _stage_params(caps, settings, stage, preset) for stage in plan}
+    if params.get('texture', {}).get('export') is True:
+        plan.remove('export')
+        params.pop('export', None)
     if settings.get('faces', 0) and 'simplify' in params and params['simplify'].get('simplify') is False:
         raise ValueError('A target polygon count requires Simplify enabled; clear the count or its override')
     return plan, params
@@ -1750,6 +2196,8 @@ def _sync_controls(scene, identity, model):
                 item.value_bool = default
             elif spec['kind'] == 'enum' and spec['choices']:
                 item.value_enum = str(default) if default in spec['choices'] else str(spec['choices'][0])
+            elif spec['kind'] == 'json':
+                item.value_text = json.dumps(default if default is not None else [])
             elif default is not None:
                 item.value_text = str(default)
         # Normalize previously stored invalid numbers when the schema changes.
@@ -2078,38 +2526,54 @@ def _artifact_output(output, stage, final_stage, use_refs, job_id, base, key, mo
     for art in output.get('artifacts') or [single]:
         _check_cancelled(local_job_id)
         kind = str(art.get('artifact_type') or '')
-        if kind.endswith('_preview') and stage != final_stage:
+        preview = kind.endswith('_preview')
+        if preview and stage != final_stage:
             continue
         artifact_id = art.get('artifact_id')
         if artifact_id and kind:
-            # PRECISE: TRELLIS uses input_refs; keep intermediates on Tiiny.
-            refs[kind] = refs[kind + '_artifact'] = {
-                'task_id': job_id, 'artifact_id': artifact_id}
+            refs[kind] = refs[kind + '_artifact'] = {'task_id': job_id, 'artifact_id': artifact_id}
+        filename = art.get('filename') or kind + '.bin'
+        mime = art.get('mime_type') or 'application/octet-stream'
+        # Hunyuan v2 labels the GLB shape artifact "shape". TRELLIS/Pixal
+        # use shape/geometry ZIP artifacts and may expose separate GLB previews.
+        hunyuan_mesh = MODEL_PREFIX.get(model) == 'hunyuan' and kind in ('shape','geometry','mesh','shape_artifact','geometry_artifact')
+        glb_descriptor = kind == 'mesh_glb' or filename.lower().endswith('.glb') or mime == 'model/gltf-binary'
         payload = output.get(art.get('payload_key') or '')
         if isinstance(payload, str) and payload:
             try:
                 content = base64.b64decode(payload)
             except (ValueError, TypeError) as exc:
                 raise RuntimeError('Invalid base64 artifact: %s' % kind) from exc
-        elif use_refs and kind != 'mesh_glb' and not kind.endswith('_preview'):
+        elif use_refs and not (glb_descriptor or preview or hunyuan_mesh):
             continue
         elif artifact_id:
-            path = '/v1/3d/tasks/%s/artifacts/%s' % (
-                urlparse.quote(str(job_id), safe=''), urlparse.quote(str(artifact_id), safe=''))
-            content = _job_request(local_job_id, 'GET', base, key, path, model=model,
-                               timeout=600, raw=True)
+            path = '/v1/3d/tasks/%s/artifacts/%s' % (urlparse.quote(str(job_id), safe=''), urlparse.quote(str(artifact_id), safe=''))
+            content = _job_request(local_job_id, 'GET', base, key, path, model=model, timeout=600, raw=True)
         else:
             continue
-        value = (art.get('filename') or kind + '.bin', content,
-                 art.get('mime_type') or 'application/octet-stream')
-        downloaded.append({'kind': kind, 'artifact_id': artifact_id, 'value': value})
-        if kind == 'mesh_glb':
+        is_glb = isinstance(content, bytes) and content[:4] == b'glTF'
+        effective_kind = 'mesh_glb' if is_glb and not preview else kind
+        if is_glb:
+            mime = 'model/gltf-binary'
+            if not filename.lower().endswith('.glb'):
+                filename = kind + '.glb'
+        value = (filename, content, mime)
+        downloaded.append({'kind': effective_kind, 'artifact_id': artifact_id, 'value': value})
+        if effective_kind == 'mesh_glb':
             have['mesh'] = have['mesh_glb'] = value
+            if artifact_id:
+                refs['mesh_glb'] = refs.get(kind, {'task_id': job_id, 'artifact_id': artifact_id})
+                # The legacy Hunyuan mesh multipart input expects a GLB. Keep
+                # the actual blob instead of guessing a shape-to-mesh alias.
+                if not hunyuan_mesh:
+                    refs['mesh'] = refs['mesh_glb']
         elif kind.startswith('material'):
             have['material'] = have['material_artifact'] = value
-        elif kind.startswith('image') or value[2].startswith('image/'):
+        elif kind == 'mask':
+            have['mask'] = value
+        elif kind.startswith('image'):
             have['image'] = value
-        elif kind.endswith('_preview'):
+        elif preview:
             have['preview'] = value
         elif kind:
             have[kind] = have[kind + '_artifact'] = value
@@ -2238,6 +2702,54 @@ def _write_manifest(path, manifest):
             temporary.unlink()
 
 
+def _validate_views(caps, settings):
+    views = settings.get('views') or []
+    if not views:
+        return
+    options = caps.get('multiview') or {}
+    if not options.get('available') or len(views) < 2 or len(views) > options.get('max_views', 16):
+        raise ValueError('Select a supported multi-view model and an allowed number of images')
+    if MODEL_PREFIX.get(settings['model']) == 'pixal':
+        profile = settings.get('input_profile', 'automatic')
+        if profile in ('auto', 'automatic', 'four_view') and len(views) != 4:
+            raise ValueError('Pixal3D automatic and four-view multi-image modes require exactly four views')
+        if profile == 'four_view' and {v.get('role') for v in views} != {'front', 'right', 'back', 'left'}:
+            raise ValueError('Assign exactly one front, right, back and left view')
+        if profile == 'calibrated':
+            for view in views:
+                matrix = view.get('camera_to_world')
+                if not isinstance(matrix, list) or len(matrix) != 4 or any(not isinstance(row, list) or len(row) != 4 for row in matrix):
+                    raise ValueError('Calibrated Pixal3D requires a 4x4 camera-to-world matrix for every view')
+                if any(not isinstance(n, (int, float)) or not math.isfinite(n) for row in matrix for n in row):
+                    raise ValueError('Camera matrices must contain finite numbers')
+                angle = view.get('camera_angle_x')
+                if angle is None or not 0 < angle < math.pi:
+                    raise ValueError('Calibrated Pixal3D requires a horizontal camera field of view between 0 and 180 degrees')
+
+
+def _prepare_views(jid, settings):
+    descriptors, files, reports = [], [], []
+    for i, view in enumerate(settings['views']):
+        _check_cancelled(jid)
+        local = dict(settings, image=view['path'], views=[], preserve_frame=MODEL_PREFIX.get(settings['model']) == 'pixal' and settings.get('input_profile') == 'calibrated')
+        _job_set(jid, stage='prepare', message='Preparing view %d/%d' % (i+1, len(settings['views'])))
+        path, signature, report = _prepare_image(local, lambda msg: _job_set(jid, stage='prepare', message='View %d: %s' % (i+1, msg)), jid=jid)
+        if MODEL_PREFIX.get(settings['model']) == 'pixal' and settings.get('input_profile') == 'automatic':
+            from PIL import Image
+            with Image.open(path) as img:
+                if img.convert('RGBA').getchannel('A').getextrema()[0] == 255:
+                    raise ValueError('Pixal3D automatic views require a foreground alpha mask; enable background removal or select prepared transparent images')
+        desc = {k: v for k, v in view.items() if k in ('view_id','role','camera_to_world','camera_angle_x','distance') and v is not None and v != ''}
+        if settings.get('input_profile') != 'calibrated':
+            desc = {k: v for k, v in desc.items() if k not in ('camera_to_world','camera_angle_x','distance')}
+        descriptors.append(desc)
+        files.append((path.name, path.read_bytes(), mimetypes.guess_type(path.name)[0] or 'image/png'))
+        reports.append({'view_id': desc['view_id'], 'source': Path(view['path']).name,
+                        'prepared': path.name, 'source_sha256': hashlib.sha256(Path(view['path']).read_bytes()).hexdigest(),
+                        'prepared_sha256': hashlib.sha256(files[-1][1]).hexdigest(), 'preparation': report})
+    return descriptors, files, reports
+
+
 def _generate_worker(jid, settings):
     base, key, model = settings['base'], settings['key'], settings['model']
     manifest_path, manifest = None, {}
@@ -2248,7 +2760,7 @@ def _generate_worker(jid, settings):
         output_dir = Path(settings['output_dir']).expanduser()
         output_dir.mkdir(parents=True, exist_ok=True)
         target = output_dir / ('tiiny_%s_%s.glb' % (
-            'trellis' if 'TRELLIS' in model else 'hunyuan', jid[:12]))
+            MODEL_PREFIX.get(model, '3d'), jid[:12]))
         manifest_path = target.with_suffix('.json')
         manifest = {'report_version': 3, 'addon_version': '.'.join(map(str, EXTENSION_VERSION)),
                     'development_build': DEVELOPMENT_BUILD, 'started_at_utc': started_at,
@@ -2259,6 +2771,8 @@ def _generate_worker(jid, settings):
         _job_set(jid, state='running', stage='capabilities', progress=0,
                  message='Fetching fresh capabilities for selected model')
         # Fetch on every generation, but permit Stop during DNS/connect/read.
+        if settings.get('manage_models'):
+            _load_selected_model(base, key, model, lambda message, **kw: _job_set(jid, stage='load', message=message), lambda: _check_cancelled(jid))
         caps = _bounded_call(lambda: _get_caps(base, key, model), timeout=26, jid=jid)
         identity = _identity(base, key)
         with _LOCK:
@@ -2272,7 +2786,11 @@ def _generate_worker(jid, settings):
         if settings['texture'] and any(s not in stages for s in ('texture', 'export')):
             raise RuntimeError('PBR requested, but model has no texture/export stage')
         cleanup = _geometry_profile(settings)
+        _validate_views(caps, settings)
         plan, params_by_stage = _execution_plan(caps, settings, effective_quality)
+        if settings.get('views') and MODEL_PREFIX.get(model) == 'pixal':
+            params_by_stage['shape'].update(input_profile=settings.get('input_profile', 'automatic'), primary_view_id=settings['views'][0]['view_id'])
+            _validate_stage_params(caps, 'shape', params_by_stage['shape'])
         manifest.update(capabilities=caps, capabilities_sha256=_caps_digest(caps),
                         params_by_stage=params_by_stage, stages=plan)
         _save_job_report(jid, manifest_path, manifest)
@@ -2283,7 +2801,16 @@ def _generate_worker(jid, settings):
         use_refs = bool(caps.get('input_refs'))
         image_path = Path(settings['image'])
         prep_report = None
-        if settings.get('auto_prepare'):
+        view_descriptors, view_files, view_reports = [], [], []
+        if settings.get('views'):
+            view_descriptors, view_files, view_reports = _prepare_views(jid, settings)
+            image_path = Path(settings['views'][0]['path'])
+        elif 'background_mode' in settings:
+            _job_set(jid, stage='prepare', message='Preparing reference image before 3D generation')
+            path, signature, prep_report = _prepare_image(settings, lambda msg: _job_set(jid, stage='prepare', message=msg), jid=jid)
+            image_path = path
+            _PENDING_PREVIEW.put((str(path), signature, prep_report))
+        elif settings.get('auto_prepare'):
             _job_set(jid, stage='prepare', message='Preparing reference image before 3D generation')
             path, signature, prep_report = _bounded_call(
                 lambda: _prepare_image(settings, lambda msg: _job_set(jid, stage='prepare', message=msg)),
@@ -2292,13 +2819,18 @@ def _generate_worker(jid, settings):
             image_path = path
             _PENDING_PREVIEW.put((str(path), signature, prep_report))
         source_data = image_path.read_bytes()
+        if 'background_mode' in settings and not view_descriptors and MODEL_PREFIX.get(model) == 'pixal':
+            from PIL import Image
+            with Image.open(image_path) as img:
+                if img.convert('RGBA').getchannel('A').getextrema()[0] == 255:
+                    raise ValueError('Pixal3D automatic input requires a foreground alpha mask; prepare the image first')
         mimetype = mimetypes.guess_type(str(image_path))[0] or 'image/png'
         have = {'image': (image_path.name, source_data, mimetype)}
         refs = {}
         output_dir = Path(settings['output_dir']).expanduser()
         output_dir.mkdir(parents=True, exist_ok=True)
         target = output_dir / ('tiiny_%s_%s.glb' % (
-            'trellis' if 'TRELLIS' in model else 'hunyuan', jid[:12]))
+            MODEL_PREFIX.get(model, '3d'), jid[:12]))
         manifest_path = target.with_suffix('.json')
         preview_dir = output_dir / 'diagnostics' / target.stem
         prep_summary = dict(prep_report) if prep_report else None
@@ -2327,7 +2859,7 @@ def _generate_worker(jid, settings):
             'source_sha256': hashlib.sha256(Path(settings['image']).read_bytes()).hexdigest(),
             'prepared_image': image_path.name if prep_report else None,
             'input_image_sha256': hashlib.sha256(source_data).hexdigest(),
-            'input_image_bytes': len(source_data), 'preparation': prep_summary,
+            'input_image_bytes': len(source_data),             'preparation': prep_summary, 'reference_views': view_reports,
             'stage_previews_requested': bool(settings.get('save_stage_previews')),
         }
         _save_job_report(jid, manifest_path, manifest)
@@ -2335,6 +2867,7 @@ def _generate_worker(jid, settings):
         # a visible share of the stage-weighted UI progress when enabled.
         weights = ({'shape': 37, 'simplify': 23, 'texture': 32, 'export': 8}
                    if need_simplify else {'shape': 45, 'simplify': 4, 'texture': 45, 'export': 6})
+        weights['render'] = 10
         weight_total = sum(weights[s] for s in plan)
         finished = 0
         stage_trace = manifest['stage_diagnostics']
@@ -2350,22 +2883,31 @@ def _generate_worker(jid, settings):
                     input_refs[name] = refs[name]
                 elif name in have:
                     files[STAGE_FIELDS.get(name, name)] = have[name]
-            if stage == 'shape' and 'image' not in files and 'image' not in input_refs:
+            if stage == 'texture' and 'render' in plan:
+                files.pop('mesh', None)
+                input_refs.pop('mesh', None)
+            if stage == 'export' and params.get('photo_projection', {}).get('enabled') and 'projection_image' in (stage_inputs.get('export') or []):
+                files['projection_image'] = view_files[0] if view_files else (image_path.name, image_path.read_bytes(), mimetypes.guess_type(image_path.name)[0] or 'image/png')
+            if stage == 'shape' and view_descriptors:
+                files.pop('image', None)
+                input_refs.pop('image', None)
+                files['view_images'] = view_files
+            elif stage == 'shape' and 'image' not in files and 'image' not in input_refs:
                 raise RuntimeError('Device shape stage does not accept image input')
             required = (specs.get(stage) or {}).get('required_inputs') or []
             for name in required:
                 if name not in input_refs and STAGE_FIELDS.get(name, name) not in files:
                     raise RuntimeError('Missing required input %s for %s stage' % (name, stage))
             fields = {'stage': stage, 'params': json.dumps(params)}
+            if stage == 'shape' and view_descriptors:
+                fields['views'] = json.dumps(view_descriptors)
             if input_refs:
                 fields['input_refs'] = json.dumps(input_refs)
             _job_set(jid, stage=stage, message='Starting %s stage' % stage,
                      progress=int(finished * 97 / weight_total))
             trace = {'stage': stage, 'status': 'submitting', 'sent_params': dict(params),
                      'input_refs': dict(input_refs),
-                     'file_inputs': {name: {'filename': _portable_basename(value[0]),
-                                           'bytes': len(value[1]), 'sha256': hashlib.sha256(value[1]).hexdigest()}
-                                     for name, value in files.items()}}
+                     'file_inputs': {name: ([{'filename': _portable_basename(v[0]), 'bytes': len(v[1]), 'sha256': hashlib.sha256(v[1]).hexdigest()} for v in value] if isinstance(value, list) else {'filename': _portable_basename(value[0]), 'bytes': len(value[1]), 'sha256': hashlib.sha256(value[1]).hexdigest()}) for name, value in files.items()}}
             stage_trace.append(trace)
             _save_job_report(jid, manifest_path, manifest)
             task = _job_request(jid, 'POST', base, key, '/v1/3d/tasks', model=model,
@@ -2408,6 +2950,7 @@ def _generate_worker(jid, settings):
                         continue
                     raise
                 _check_cancelled(jid)
+                _job_set(jid, remote_task_status=state.get('status', 'running'))
                 progress = max(0, min(100, float(state.get('progress') or 0)))
                 trace.update(status=state.get('status') or 'running',
                              elapsed_seconds=round(time.monotonic() - stage_started_at, 1),
@@ -2437,7 +2980,7 @@ def _generate_worker(jid, settings):
                 'transient_poll_failures': transient_poll_failures,
                 'artifact_types': [str(v.get('artifact_type')) for v in reported_artifacts
                                    if isinstance(v, dict)],
-                'artifacts': [{'artifact_type': a.get('artifact_type'), 'artifact_id': a.get('artifact_id')}
+                'artifacts': [{k: a.get(k) for k in ('artifact_type', 'artifact_id', 'filename', 'mime_type')}
                               for a in reported_artifacts if isinstance(a, dict)],
                 'server_reported_controls': _reported_controls(state),
             })
@@ -2503,6 +3046,12 @@ def _begin_job(settings):
     base = _normalize_base(settings['base'])
     if not settings['key'].strip():
         raise ValueError('Enter Tiiny API key')
+    if settings.get('multi_requested') and len(settings.get('views') or []) < 2:
+        raise ValueError('Add at least two reference views for multi-view generation')
+    for view in settings.get('views', []):
+        path = Path(view['path'])
+        if not path.is_file() or path.suffix.lower() not in ('.png','.jpg','.jpeg','.webp') or path.stat().st_size > 25*1024*1024:
+            raise ValueError('Each reference view must be an existing PNG/JPG/WEBP under 25 MB')
     src = Path(bpy.path.abspath(settings['image']))
     if not src.is_file():
         raise ValueError('Select an existing reference image')
@@ -2568,7 +3117,7 @@ def _queue_auto_prepare(context):
         if context is None or not getattr(context, 'scene', None):
             return
         props = context.scene.tiiny_settings
-        if not _tools_enabled(context.preferences.addons[__name__].preferences) or not props.auto_prepare or not _accepted_image(context) or not Path(bpy.path.abspath(props.image)).is_file():
+        if (not hasattr(props, 'background_mode') and not _tools_enabled(context.preferences.addons[__name__].preferences)) or not props.auto_prepare or not _accepted_image(context) or not Path(bpy.path.abspath(props.image)).is_file():
             _AUTO_PREP_REQUEST = None
             return
         settings = _settings_snapshot(context)
@@ -2578,6 +3127,23 @@ def _queue_auto_prepare(context):
                     started_at=time.monotonic(), message='Preparing reference image queued...')
     except (RuntimeError, KeyError, AttributeError, OSError):
         pass
+
+
+def _on_view_mode_change(self, context):
+    if context is not None and getattr(context, 'scene', None):
+        prefs = context.preferences.addons[__name__].preferences
+        name = _model_property(prefs.tiiny_model, 'view_mode')
+        if hasattr(self, name):
+            setattr(self, name, self.view_mode)
+        if self.view_mode == 'MULTI' and not self.reference_views and MODEL_PREFIX.get(prefs.tiiny_model) in ('trellis', 'pixal'):
+            original = _accepted_image(context)
+            if original:
+                view = self.reference_views.add()
+                view.view_id = 'view_' + uuid.uuid4().hex[:10]
+                view.filepath = original
+                view.role = 'front'
+                _VIEW_SELECTIONS.setdefault(_scene_token(context.scene), {})[view.view_id] = original
+    _on_prep_option_change(self, context)
 
 
 def _on_prep_option_change(self, context):
@@ -2601,12 +3167,12 @@ def _settings_snapshot(context):
     props = context.scene.tiiny_settings
     prefs = context.preferences.addons[__name__].preferences
     tools_enabled = _tools_enabled(prefs)
-    return {
+    settings = {
         'base': prefs.tiiny_api_url, 'key': prefs.tiiny_api_key,
         'model': prefs.tiiny_model, 'image': bpy.path.abspath(_accepted_image(context)) if _accepted_image(context) else '',
         'texture': props.texture, 'quality': props.quality,
         'faces': props.faces, 'seed': props.seed,
-        'trellis_postprocess': (getattr(props, 'trellis_postprocess', 'OFF') if 'TRELLIS' in prefs.tiiny_model else 'OFF'),
+        'trellis_postprocess': (getattr(props, 'pixal_postprocess' if MODEL_PREFIX.get(prefs.tiiny_model) == 'pixal' else 'trellis_postprocess', 'OFF') if MODEL_PREFIX.get(prefs.tiiny_model) in ('trellis', 'pixal') else 'OFF'),
         'custom_base': getattr(props, _model_property(prefs.tiiny_model, 'custom_base'), 'NATIVE'),
         'manual_overrides': _overrides_active(props, prefs.tiiny_model),
         'custom': _custom_snapshot(props, prefs.tiiny_model) if _overrides_active(props, prefs.tiiny_model) else [],
@@ -2623,6 +3189,32 @@ def _settings_snapshot(context):
         'canvas': props.canvas, 'occupancy': props.occupancy,
         'upscale': props.upscale,
     }
+    if hasattr(props, 'background_mode'):
+        if not props.advanced_mode and settings['quality'] == 'CUSTOM':
+            settings['quality'] = 'STANDARD'
+        settings.update(background_mode=props.background_mode, postprocess=props.postprocess,
+                        center=props.center, resize=props.resize, force_segment=props.force_segment,
+                        local_ready=bool(tools_enabled and _setup_ready() and not _setup_in_progress()),
+                        auto_prepare=bool(props.auto_prepare), remove_bg=props.background_mode != 'NONE',
+                        clean_mask=props.clean_mask, clean_existing_alpha=props.clean_existing_alpha,
+                        manage_models=True, render_conditioning=bool(getattr(props, 'render_conditioning', False) and props.advanced_mode))
+        if getattr(props, 'view_mode', 'SINGLE') == 'MULTI' and MODEL_PREFIX.get(prefs.tiiny_model) in ('trellis','pixal'):
+            authorized = _VIEW_SELECTIONS.get(_scene_token(context.scene), {})
+            views = []
+            for view in props.reference_views:
+                if authorized.get(view.view_id) != view.filepath:
+                    continue
+                item = {'view_id': view.view_id, 'path': view.filepath, 'role': view.role if view.role != 'none' else None}
+                if MODEL_PREFIX.get(prefs.tiiny_model) == 'pixal' and props.input_profile == 'calibrated':
+                    try:
+                        item.update(camera_to_world=json.loads(view.camera_matrix), camera_angle_x=math.radians(view.camera_fov), distance=view.camera_distance or None)
+                    except (ValueError, TypeError):
+                        item['camera_to_world'] = None
+                views.append(item)
+            settings.update(views=views, multi_requested=True, input_profile=props.input_profile, preserve_frame=props.input_profile == 'calibrated' and MODEL_PREFIX.get(prefs.tiiny_model) == 'pixal')
+            if views and not settings['image']:
+                settings['image'] = views[0]['path']
+    return settings
 
 
 def _draw_image_preview(layout, filepath, title, slot, context=None):
@@ -2671,7 +3263,47 @@ class TIINY_OT_CopyImagePath(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TIINY_PG_ReferenceView(bpy.types.PropertyGroup):
+    view_id: StringProperty(options={'HIDDEN', 'SKIP_SAVE'})
+    filepath: StringProperty(name='Reference image', subtype='FILE_PATH', options={'SKIP_SAVE'})
+    role: EnumProperty(name='Role', items=(('front','Front',''), ('right','Right',''), ('back','Back',''), ('left','Left',''), ('none','Other','')), default='none')
+    camera_matrix: StringProperty(name='Camera-to-world matrix (JSON)', default='')
+    camera_fov: FloatProperty(name='Horizontal FOV (degrees)', min=0.1, max=179.9, default=45)
+    camera_distance: FloatProperty(name='Camera distance', min=0.0, default=0.0)
+
+
+class TIINY_OT_ViewAction(bpy.types.Operator):
+    bl_idname = 'tiiny.view_action'
+    bl_label = 'Manage reference view'
+    index: IntProperty(default=0)
+    action: EnumProperty(items=(('SELECT','Preview',''),('REMOVE','Remove',''),('UP','Move up',''),('DOWN','Move down','')))
+
+    def execute(self, context):
+        props = context.scene.tiiny_settings
+        if not 0 <= self.index < len(props.reference_views):
+            return {'CANCELLED'}
+        view = props.reference_views[self.index]
+        if self.action == 'REMOVE':
+            _VIEW_SELECTIONS.get(_scene_token(context.scene), {}).pop(view.view_id, None)
+            props.reference_views.remove(self.index)
+        elif self.action in ('UP', 'DOWN'):
+            target = self.index + (-1 if self.action == 'UP' else 1)
+            if 0 <= target < len(props.reference_views):
+                props.reference_views.move(self.index, target)
+        elif self.action == 'SELECT':
+            path = _VIEW_SELECTIONS.get(_scene_token(context.scene), {}).get(view.view_id)
+            if path:
+                _IMAGE_SELECTIONS[_scene_token(context.scene)] = path
+                props.image = path
+        return {'FINISHED'}
+
+
 class TIINY_PG_Settings(bpy.types.PropertyGroup):
+    view_mode: EnumProperty(name='Reference views', items=(('SINGLE','Single','One input image'),('MULTI','Multiple','Multiple views of the same subject')), default='SINGLE', update=_on_view_mode_change)
+    trellis_view_mode: StringProperty(default='SINGLE', options={'HIDDEN'})
+    pixal_view_mode: StringProperty(default='SINGLE', options={'HIDDEN'})
+    reference_views: CollectionProperty(type=TIINY_PG_ReferenceView, options={'SKIP_SAVE'})
+    input_profile: EnumProperty(name='Pixal3D views', items=(('automatic','Automatic','One or four images with foreground alpha'),('four_view','Four labeled views','Front, right, back and left'),('calibrated','Calibrated cameras','Up to sixteen views with camera poses')), default='automatic', update=_on_prep_option_change)
     allow_trellis_1024: BoolProperty(
         name='Allow experimental 1024', default=False, options={'SKIP_SAVE'},
         description='Permit TRELLIS shape resolutions above 512 for this session. 1024 caused a loss of device connectivity in testing. Maximum remains 1024; this switch does not change its parameters.')
@@ -2682,6 +3314,17 @@ class TIINY_PG_Settings(bpy.types.PropertyGroup):
     prepared_preview: PointerProperty(name='Prepared preview', type=bpy.types.Image)
     prepared_image: StringProperty(default='', options={'HIDDEN','SKIP_SAVE'})
     prepared_signature: StringProperty(default='', options={'HIDDEN','SKIP_SAVE'})
+    background_mode: EnumProperty(name='Background removal', items=(
+        ('AUTO', 'Auto', 'Local BiRefNet when ready, otherwise Tiiny'),
+        ('LOCAL', 'Local AI', 'Use the installed local segmentation model'),
+        ('TIINY', 'Tiiny AI', 'Use the selected Tiiny model background stage'),
+        ('NONE', 'None / prepared input', 'Keep the source image or its alpha without segmentation'),
+    ), default='AUTO', update=_on_prep_option_change)
+    postprocess: BoolProperty(name='Image post-processing', default=True, update=_on_prep_option_change, description='Mask cleanup, crop, resizing and centering using Pillow')
+    center: BoolProperty(name='Center image', default=True, update=_on_prep_option_change)
+    resize: BoolProperty(name='Resize image', default=True, update=_on_prep_option_change)
+    force_segment: BoolProperty(name='Replace existing alpha', default=False, update=_on_prep_option_change)
+    advanced_mode: BoolProperty(name='Advanced mode', default=False)
     auto_prepare: BoolProperty(name='Auto prepare before generation', default=True,
                                update=_on_prep_option_change,
                                description='Auto prepare on image selection and before 3D generation')
@@ -2695,11 +3338,11 @@ class TIINY_PG_Settings(bpy.types.PropertyGroup):
                             update=_on_prep_option_change,
                             description='Also clean an already transparent source PNG. Off preserves its supplied alpha; enable explicitly to clean an older prepared image.')
     segment_model: EnumProperty(name='Local background remover',items=(
-        ('isnet-general-use','ISNet general (recommended)','CPU, good general objects'),
+        ('isnet-general-use','ISNet general','CPU, good general objects'),
         ('u2netp','U2NetP fast','Small local model, less detail on edges'),
         ('birefnet-general-lite','BiRefNet Lite','Better edge fidelity at higher CPU cost'),
-        ('birefnet-general','BiRefNet General','Larger model, slower CPU segmentation'),
-    ), default='isnet-general-use', update=_on_prep_option_change)
+        ('birefnet-general','BiRefNet General (default)','Larger model, slower CPU segmentation'),
+    ), default=LOCAL_SEGMENT_MODEL, update=_on_prep_option_change)
     smart_crop: BoolProperty(name='Crop to object', default=True,
                              update=_on_prep_option_change,
                              description='Crop to alpha-mask bounding box; never guess object bounds without a mask')
@@ -2725,10 +3368,13 @@ class TIINY_PG_Settings(bpy.types.PropertyGroup):
     ), default='STANDARD')
     hunyuan_quality: StringProperty(default='STANDARD', options={'HIDDEN'})
     trellis_quality: StringProperty(default='STANDARD', options={'HIDDEN'})
+    pixal_quality: StringProperty(default='STANDARD', options={'HIDDEN'})
     hunyuan_overrides: BoolProperty(name='Enable manual overrides', default=False,
                                    description='Apply the checked Hunyuan controls on top of any quality preset')
     trellis_overrides: BoolProperty(name='Enable manual overrides', default=False,
                                    description='Apply the checked TRELLIS controls on top of any quality preset')
+    pixal_overrides: BoolProperty(name='Enable manual overrides', default=False, description='Apply checked Pixal3D controls on top of the quality preset')
+    pixal_custom_base: EnumProperty(name='Custom base', items=CUSTOM_BASE_ITEMS, default='NATIVE')
     hunyuan_custom_base: EnumProperty(name='Custom base', items=CUSTOM_BASE_ITEMS, default='NATIVE')
     trellis_custom_base: EnumProperty(name='Custom base', items=CUSTOM_BASE_ITEMS, default='NATIVE')
     seed: IntProperty(name='Seed', min=-1, default=-1,
@@ -2742,6 +3388,14 @@ class TIINY_PG_Settings(bpy.types.PropertyGroup):
         ('REMESH256', 'Remesh 256 + decimate (legacy)', 'Previous experimental recipe: remesh 256, one closing pass, decimation enabled'),
         ('REMESH512', 'Remesh 512 + decimate (legacy)', 'Previous experimental recipe: remesh 512, one closing pass, decimation enabled'),
     ), default='OFF', description='Independent of generation quality. Remeshing changes shape; no mode guarantees closed geometry')
+    pixal_postprocess: EnumProperty(name='Pixal3D surface', items=(
+        ('OFF', 'Off (original)', 'Keep original geometry'),
+        ('DEFAULT', 'Device cleanup', 'Run the model geometry stage'),
+        ('REMESH256', 'Remesh 256', 'Remesh and simplify'),
+        ('REMESH512', 'Remesh 512', 'Remesh and simplify'),
+        ('PRESERVE512', 'Preserve detail 512', 'Remesh without decimation unless a budget is set'),
+    ), default='OFF')
+    render_conditioning: BoolProperty(name='Render texture conditioning views', default=False, description='Use the Hunyuan3D render stage before texture generation')
     save_stage_previews: BoolProperty(name='Save intermediate meshes', default=False,
                                      description='Download advertised shape/geometry previews into a diagnostics subfolder to locate defects before export; increases transfer size')
     show_request_preview: BoolProperty(name='Show effective request', default=False,
@@ -2781,7 +3435,7 @@ class TIINY_Preferences(bpy.types.AddonPreferences):
         description='Stop local waiting after this long without a successful task-status response. A responding task is not stopped merely for taking a long time. Stop is always available.')
     use_local_image_tools: BoolProperty(
         name='Use local image tools', default=True, update=_on_local_tools_toggle,
-        description='Install and use local background removal, crop and resize. Disable to send your image directly to Tiiny without local processing.')
+        description='Install and use local AI background removal. Image post-processing remains available when disabled.')
     input_dir: StringProperty(name='Input image folder', subtype='DIR_PATH',
                               default=os.path.join(os.path.expanduser('~'),'Documents','Tiiny_3D'),
                               description='Starting directory for Choose Image; not created until needed')
@@ -2801,7 +3455,7 @@ class TIINY_Preferences(bpy.types.AddonPreferences):
         modelbox=self.layout.box()
         modelbox.label(text='3D model on Tiiny',icon='OUTLINER_OB_MESH')
         modelbox.prop(self,'tiiny_model',text='Model')
-        modelbox.operator('tiiny.check_model',text='Refresh selected model settings',icon='FILE_REFRESH')
+        modelbox.operator('tiiny.check_model',text='Load / Refresh selected model',icon='PLAY')
         _draw_status(modelbox,'model',self,self.tiiny_model)
         paths=self.layout.box()
         paths.label(text='Input and output folders',icon='FILE_FOLDER')
@@ -2810,15 +3464,15 @@ class TIINY_Preferences(bpy.types.AddonPreferences):
         paths.label(text='Folders are created when needed.',icon='INFO')
         prepinfo = self.layout.box()
         prepinfo.label(text='Optional local image tools', icon='IMAGE_DATA')
-        prepinfo.prop(self, 'use_local_image_tools', text='Use local image tools')
+        prepinfo.prop(self, 'use_local_image_tools', text='Use local AI background removal')
         if self.use_local_image_tools:
             if _setup_ready() and not _setup_in_progress() and _status_get('setup').get('state') != 'error':
                 prepinfo.label(text='Installed and cached', icon='CHECKMARK')
             else:
                 _draw_local_setup(prepinfo, compact=True)
         else:
-            prepinfo.label(text='Direct image mode', icon='INFO')
-            prepinfo.label(text='No local preparation is used.')
+            prepinfo.label(text='Local AI disabled; Tiiny or original input available', icon='INFO')
+            prepinfo.label(text='Pillow post-processing remains available')
             if _setup_in_progress():
                 prepinfo.label(text='Previous install is finishing.', icon='TIME')
         _draw_tool_management(prepinfo, enabled=self.use_local_image_tools)
@@ -2866,12 +3520,12 @@ def _remove_private_tools():
 class TIINY_OT_InstallTools(bpy.types.Operator):
     bl_idname = 'tiiny.install_tools'
     bl_label = 'Install local image tools'
-    bl_description = 'Install or repair the private Python/rembg/ISNet environment in the background'
+    bl_description = 'Install or repair the private Python/rembg/BiRefNet environment in the background'
 
     def execute(self, context):
-        if not _tools_enabled(context.preferences.addons[__name__].preferences):
-            self.report({'WARNING'}, 'Enable local image tools in Preferences before installing')
-            return {'CANCELLED'}
+        preferences = context.preferences.addons[__name__].preferences
+        if not _tools_enabled(preferences):
+            preferences.use_local_image_tools = True
         _begin_background_setup()
         return {'FINISHED'}
 
@@ -2879,7 +3533,7 @@ class TIINY_OT_InstallTools(bpy.types.Operator):
 class TIINY_OT_RemoveTools(bpy.types.Operator):
     bl_idname = 'tiiny.remove_tools'
     bl_label = 'Remove private image tools'
-    bl_description = 'Delete only this add-on private Python and ISNet files (not images or shared model caches). Confirm first.'
+    bl_description = 'Delete only this add-on private Python and local AI files (not images or shared model caches). Confirm first.'
 
     def invoke(self, context, event):
         return context.window_manager.invoke_confirm(self, event)
@@ -2890,7 +3544,9 @@ class TIINY_OT_RemoveTools(bpy.types.Operator):
         except (OSError, RuntimeError) as exc:
             self.report({'ERROR'}, str(exc))
             return {'CANCELLED'}
-        self.report({'INFO'}, 'Private image tools removed. To test a first install, press Install / Retry tools.')
+        pref = context.preferences.addons[__name__].preferences
+        pref.use_local_image_tools = False
+        self.report({'INFO'}, 'Local AI removed. Tiiny background removal and image post-processing remain available.')
         return {'FINISHED'}
 
 
@@ -2976,6 +3632,29 @@ class TIINY_OT_CopyJobMessage(bpy.types.Operator):
         return {'FINISHED'}
 
 
+class TIINY_OT_UnloadModel(bpy.types.Operator):
+    bl_idname = 'tiiny.unload_model'
+    bl_label = 'Unload selected model'
+    bl_description = 'Release the selected engine from NPU memory'
+
+    def execute(self, context):
+        prefs = context.preferences.addons[__name__].preferences
+        if any(j.get('state') in ('queued', 'running', 'importing') for j in _JOBS.values()) or _status_get('prep').get('state') == 'working':
+            self.report({'WARNING'}, 'Finish the active task before unloading a model')
+            return {'CANCELLED'}
+        base, key, model = prefs.tiiny_api_url, prefs.tiiny_api_key, prefs.tiiny_model
+        identity = _identity(base, key)
+        def worker():
+            with _MODEL_LOCK:
+                try:
+                    _request('POST', base, key, _model_route(model, 'stop'), json_body={}, timeout=180)
+                    _status_set('model', identity=identity, model=model, state='warning', message='Model unloaded; load to generate')
+                except Exception as exc:
+                    _status_set('model', identity=identity, model=model, state='error', message=str(exc))
+        threading.Thread(target=worker, daemon=True).start()
+        return {'FINISHED'}
+
+
 class TIINY_OT_CheckConnection(bpy.types.Operator):
     bl_idname = 'tiiny.check_connection'
     bl_label = 'Check Pocket Lab API key'
@@ -3011,7 +3690,7 @@ class TIINY_OT_SaveCaps(bpy.types.Operator):
         try:
             destination = Path(bpy.path.abspath(pref.output_dir)).expanduser()
             destination.mkdir(parents=True, exist_ok=True)
-            safe = 'trellis2' if 'TRELLIS' in pref.tiiny_model else 'hunyuan3d'
+            safe = MODEL_PREFIX.get(pref.tiiny_model, '3d')
             path = destination / ('tiiny_capabilities_%s.json' % safe)
             path.write_text(json.dumps(record['caps'], indent=2, ensure_ascii=False), encoding='utf-8')
             self.report({'INFO'}, 'Saved capabilities: ' + str(path))
@@ -3043,10 +3722,7 @@ class TIINY_OT_SelectQuality(bpy.types.Operator):
         if self.mode == 'CUSTOM' and props.quality in ('DRAFT', 'STANDARD', 'MAXIMUM'):
             setattr(props, _model_property(pref.tiiny_model, 'custom_base'), props.quality)
         props.quality = self.mode
-        if 'TRELLIS' in pref.tiiny_model:
-            props.trellis_quality = self.mode
-        else:
-            props.hunyuan_quality = self.mode
+        setattr(props, _model_property(pref.tiiny_model, 'quality'), self.mode)
         return {'FINISHED'}
 
 
@@ -3073,6 +3749,16 @@ class TIINY_OT_SelectImage(bpy.types.Operator):
         if not source.is_file() or source.suffix.lower() not in ('.png','.jpg','.jpeg','.webp'):
             self.report({'ERROR'},'Choose an existing PNG, JPG or WEBP image')
             return {'CANCELLED'}
+        props = context.scene.tiiny_settings
+        if getattr(props, 'view_mode', 'SINGLE') == 'MULTI' and MODEL_PREFIX.get(context.preferences.addons[__name__].preferences.tiiny_model) in ('trellis','pixal'):
+            if len(props.reference_views) >= 16:
+                self.report({'ERROR'}, 'A maximum of sixteen reference views is supported')
+                return {'CANCELLED'}
+            view = props.reference_views.add()
+            view.view_id = 'view_' + uuid.uuid4().hex[:10]
+            view.filepath = str(source)
+            view.role = ('front','right','back','left')[len(props.reference_views)-1] if len(props.reference_views) <= 4 else 'none'
+            _VIEW_SELECTIONS.setdefault(_scene_token(context.scene), {})[view.view_id] = str(source)
         _IMAGE_SELECTIONS[_scene_token(context.scene)] = str(source)
         context.scene.tiiny_settings.image = str(source)
         _load_source_preview(context.scene.tiiny_settings, context)
@@ -3103,7 +3789,7 @@ class TIINY_OT_PrepareImage(bpy.types.Operator):
 
     def execute(self, context):
         settings = _settings_snapshot(context)
-        if not settings.get('use_local_image_tools', True):
+        if 'background_mode' not in settings and not settings.get('use_local_image_tools', True):
             self.report({'WARNING'}, 'Local image tools are disabled in Add-on Preferences')
             return {'CANCELLED'}
         image = Path(settings['image'])
@@ -3190,6 +3876,29 @@ class TIINY_OT_Cancel(bpy.types.Operator):
 
 
 
+class TIINY_OT_PauseResume(bpy.types.Operator):
+    bl_idname = 'tiiny.pause_resume'
+    bl_label = 'Pause or resume Tiiny task'
+
+    def execute(self, context):
+        jid = _context_job_id(context)
+        job = _job_get(jid)
+        tid = job.get('task_id')
+        connection = job.get('_connection')
+        if not tid or not connection or job.get('state') != 'running':
+            return {'CANCELLED'}
+        base, key, model = connection
+        action = 'resume' if job.get('remote_task_status') == 'paused' else 'pause'
+        def worker():
+            try:
+                result = _request('POST', base, key, '/v1/3d/tasks/' + urlparse.quote(str(tid), safe='') + '/' + action, model=model, json_body={}, timeout=20)
+                _job_set(jid, message='Tiiny ' + action + ' request accepted', remote_task_status=result.get('status', job.get('remote_task_status')))
+            except Exception as exc:
+                _job_set(jid, message='Unable to ' + action + ': ' + str(exc))
+        threading.Thread(target=worker, daemon=True).start()
+        return {'FINISHED'}
+
+
 def _job_progress_fraction(job):
     """Normalized 0..1 progress from the device's stage-weighted percentage."""
     try:
@@ -3270,6 +3979,12 @@ def _draw_job_status(layout, context):
         stop = status.row()
         stop.enabled = True
         stop.operator('tiiny.cancel_3d', text='Stop generation', icon='CANCEL')
+        connection = job.get('_connection')
+        if connection and job.get('task_id') and job.get('remote_task_status') in ('running','paused'):
+            record = _caps_get(_identity(*connection[:2]), connection[2])
+            controls = (record or {}).get('caps', {}).get('controls') or {}
+            if controls.get('pause') and controls.get('resume'):
+                stop.operator('tiiny.pause_resume', text='Resume' if job.get('remote_task_status') == 'paused' else 'Pause', icon='PLAY' if job.get('remote_task_status') == 'paused' else 'PAUSE')
         if job.get('connection_lost'):
             status.label(text='No device response', icon='ERROR')
             status.label(text='You can stop waiting now.')
@@ -3316,7 +4031,8 @@ class TIINY_PT_Main(bpy.types.Panel):
         box = layout.box()
         box.prop(pref, 'tiiny_model', text='Engine')
         row = box.row(align=True)
-        row.operator('tiiny.check_model', text='Read model settings', icon='FILE_REFRESH')
+        row.operator('tiiny.check_model', text='Load / Refresh', icon='PLAY')
+        row.operator('tiiny.unload_model', text='Unload', icon='PAUSE')
         _draw_status(box, 'model', pref, pref.tiiny_model)
         if tools_enabled and (setup_running or not setup_ready):
             # A single shared setup state is shown in Preferences and the sidebar.
@@ -3328,8 +4044,30 @@ class TIINY_PT_Main(bpy.types.Panel):
                 installer.label(text='Retry in Preferences', icon='ERROR')
             else:
                 installer.label(text='Image tools are not ready.', icon='INFO')
-            _draw_job_status(layout, context)
-            return
+            if not hasattr(props, 'background_mode'):
+                _draw_job_status(layout, context)
+                return
+        if hasattr(props, 'view_mode') and MODEL_PREFIX.get(pref.tiiny_model) in ('trellis','pixal'):
+            box.prop(props, 'view_mode', expand=True)
+            if props.view_mode == 'MULTI':
+                if MODEL_PREFIX.get(pref.tiiny_model) == 'pixal':
+                    box.prop(props, 'input_profile')
+                for index, view in enumerate(props.reference_views):
+                    row = box.row(align=True)
+                    row.label(text=Path(view.filepath).name[:18])
+                    action = row.operator('tiiny.view_action', text='', icon='IMAGE_DATA'); action.index = index; action.action = 'SELECT'
+                    action = row.operator('tiiny.view_action', text='', icon='TRIA_UP'); action.index = index; action.action = 'UP'
+                    action = row.operator('tiiny.view_action', text='', icon='TRIA_DOWN'); action.index = index; action.action = 'DOWN'
+                    action = row.operator('tiiny.view_action', text='', icon='X'); action.index = index; action.action = 'REMOVE'
+                    if MODEL_PREFIX.get(pref.tiiny_model) == 'pixal' and props.input_profile == 'four_view':
+                        box.prop(view, 'role')
+                    if MODEL_PREFIX.get(pref.tiiny_model) == 'pixal' and props.input_profile == 'calibrated' and props.advanced_mode:
+                        box.prop(view, 'camera_matrix')
+                        box.prop(view, 'camera_fov')
+                        box.prop(view, 'camera_distance')
+                box.operator('tiiny.select_image', text='Add reference view', icon='ADD')
+                box.label(text='First view is the primary reference.')
+                box.label(text='All views are prepared before generation.')
         choose = box.row(align=True)
         active_image = _accepted_image(context)
         filename = Path(active_image).name
@@ -3338,7 +4076,27 @@ class TIINY_PT_Main(bpy.types.Panel):
         if active_image:
             choose.operator('tiiny.clear_image', text='', icon='X')
         source_path = bpy.path.abspath(active_image) if active_image else ''
-        if not tools_enabled:
+        if hasattr(props, 'background_mode'):
+            box.prop(props, 'background_mode', text='Background')
+            if props.background_mode in ('AUTO', 'LOCAL'):
+                box.label(text='Local AI ready' if setup_ready else 'Using Tiiny background', icon='CHECKMARK' if setup_ready else 'INFO')
+            box.prop(props, 'postprocess', text='Post-processing')
+            if not props.postprocess:
+                box.label(text='Use an appropriately framed input', icon='INFO')
+            previews = box.row(align=True)
+            _draw_image_preview(previews, source_path, 'Original', 'original', context)
+            _draw_image_preview(previews, props.prepared_image, 'Prepared', 'prepared', context)
+            box.prop(props, 'auto_prepare')
+            action = box.row(align=True)
+            action.enabled = _status_get('prep').get('state') not in ('queued','working','waiting_preview')
+            action.operator('tiiny.prepare_image', text='Prepare / Refresh Preview', icon='IMAGE_DATA')
+            action.operator('tiiny.refresh_thumbnails', text='', icon='FILE_REFRESH')
+            prep = _status_get('prep')
+            if prep.get('message'):
+                for line in _ui_message_lines(prep['message']):
+                    box.label(text=line, icon='ERROR' if prep.get('state') == 'error' else 'INFO')
+            box.prop(props, 'advanced_mode', text='Advanced mode')
+        elif not tools_enabled:
             _draw_image_preview(box, source_path, 'Original', 'original', context)
             box.label(text='Direct image mode', icon='INFO')
             box.label(text='Use a centered transparent PNG.')
@@ -3407,20 +4165,23 @@ class TIINY_PT_Main(bpy.types.Panel):
                 if report.get('warning'):
                     box.label(text='Upscaling adds no source detail', icon='ERROR')
         box.prop(props, 'texture', text='PBR color and materials')
-        if 'TRELLIS' in pref.tiiny_model and caps_for_cleanup_is_available(pref):
-            box.prop(props, 'trellis_postprocess', text='Surface')
-            if props.trellis_postprocess == 'OFF':
+        if MODEL_PREFIX.get(pref.tiiny_model) in ('trellis','pixal') and caps_for_cleanup_is_available(pref):
+            box.prop(props, 'pixal_postprocess' if MODEL_PREFIX.get(pref.tiiny_model) == 'pixal' else 'trellis_postprocess', text='Surface')
+            surface = getattr(props, 'pixal_postprocess' if MODEL_PREFIX.get(pref.tiiny_model) == 'pixal' else 'trellis_postprocess', 'OFF')
+            if surface == 'OFF':
                 box.label(text='Surface: off', icon='INFO')
-            elif props.trellis_postprocess == 'PRESERVE512':
+            elif surface == 'PRESERVE512':
                 box.label(text='Remesh without decimation', icon='INFO')
                 box.label(text='Export may project geometry')
                 if props.faces:
                     box.label(text='Polygon target: decimation', icon='INFO')
-            elif props.trellis_postprocess in ('REMESH256','REMESH512'):
+            elif surface in ('REMESH256','REMESH512'):
                 box.label(text='Legacy remesh + decimate', icon='INFO')
         rec = _caps_get(_identity(pref.tiiny_api_url, pref.tiiny_api_key), pref.tiiny_model)
         caps = rec['caps'] if rec else None
         modes = _available_quality_modes(caps, props.texture)
+        if hasattr(props, 'advanced_mode') and not props.advanced_mode:
+            modes = tuple(mode for mode in modes if mode != 'CUSTOM')
         if len(modes) == 1:
             box.label(text='Quality: Standard', icon='INFO')
             if caps is None:
@@ -3473,9 +4234,17 @@ class TIINY_PT_Advanced(bpy.types.Panel):
         props = context.scene.tiiny_settings
         record = _caps_get(_identity(pref.tiiny_api_url, pref.tiiny_api_key), pref.tiiny_model)
         caps = record['caps'] if record else None
-        if _tools_enabled(pref) and _setup_ready() and not _setup_in_progress():
+        if hasattr(props, 'advanced_mode') and not props.advanced_mode:
+            layout.label(text='Enable Advanced mode in the main panel.')
+            return
+        if hasattr(props, 'postprocess') or (_tools_enabled(pref) and _setup_ready() and not _setup_in_progress()):
             prepbox = layout.box()
             prepbox.label(text='Reference image preparation',icon='IMAGE_DATA')
+            if hasattr(props, 'postprocess'):
+                prepbox.enabled = props.postprocess
+                prepbox.prop(props, 'center')
+                prepbox.prop(props, 'resize')
+                prepbox.prop(props, 'force_segment')
             prepbox.prop(props, 'canvas', text='Canvas')
             prepbox.prop(props, 'smart_crop')
             prepbox.prop(props, 'occupancy', text='Object coverage')
@@ -3489,13 +4258,14 @@ class TIINY_PT_Advanced(bpy.types.Panel):
             source_alpha.prop(props, 'clean_existing_alpha')
             prepbox.label(text='Auto: Hunyuan 512, TRELLIS 1024')
         layout.separator()
-        if 'TRELLIS' in pref.tiiny_model:
+        if MODEL_PREFIX.get(pref.tiiny_model) in ('trellis','pixal'):
             geometry_box = layout.box()
             geometry_box.label(text='Surface diagnostics', icon='MOD_REMESH')
             geometry_box.label(text='Surface and quality separate')
             geometry_box.prop(props, 'save_stage_previews')
-            geometry_box.prop(props, 'allow_trellis_1024')
-            geometry_box.label(text='1024: experimental on Tiiny', icon='INFO')
+            if MODEL_PREFIX.get(pref.tiiny_model) == 'trellis':
+                geometry_box.prop(props, 'allow_trellis_1024')
+                geometry_box.label(text='1024: experimental on Tiiny', icon='INFO')
         layout.prop(props, 'seed', text='Seed (-1 = server)')
         col = layout.column()
         col.enabled = bool(caps and 'simplify' in (caps.get('stages') or []))
@@ -3508,6 +4278,8 @@ class TIINY_PT_Advanced(bpy.types.Panel):
             layout.label(text='Read model settings first.', icon='INFO')
             layout.operator('tiiny.check_model', text='Read model settings', icon='FILE_REFRESH')
             return
+        if 'render' in (caps.get('stages') or []):
+            layout.prop(props, 'render_conditioning')
         layout.label(text='Stages: ' + ', '.join(caps.get('stages') or [])[:70], icon='INFO')
         layout.label(text='Artifact refs: %s' % ('Yes' if caps.get('input_refs') else 'No'))
         available = {(c['stage'],c['key']) for c in _extract_stage_controls(caps)}
@@ -3538,12 +4310,12 @@ class TIINY_PT_Advanced(bpy.types.Panel):
             layout.label(text='No controls published by Tiiny',icon='INFO')
         else:
             layout.label(text='Checked values override preset',icon='PREFERENCES')
-            if _is_hunyuan_caps(caps):
-                layout.label(text='Tiiny bounds are unverified.', icon='INFO')
+            if _is_hunyuan_caps(caps) and not caps.get('stage_specs'):
+                layout.label(text='Legacy Tiiny bounds are unverified.', icon='INFO')
             stage_titles={'quality':'Quality overrides','shape':'Geometry',
-                          'simplify':'Simplification','texture':'Materials / texture',
+                          'simplify':'Simplification','render':'Conditioning views','texture':'Materials / texture',
                           'export':'GLB export'}
-            for stage in ('quality','shape','simplify','texture','export'):
+            for stage in ('quality','shape','simplify','render','texture','export'):
                 group=[x for x in controls if x.stage == stage]
                 if not group or (stage in ('texture','export') and not props.texture):
                     continue
@@ -3559,7 +4331,7 @@ class TIINY_PT_Advanced(bpy.types.Panel):
                         val=section.row()
                         val.enabled=entry.enabled
                         propname={'enum':'value_enum','int':'value_int','float':'value_float',
-                                  'string':'value_text'}.get(entry.datatype)
+                                  'string':'value_text','json':'value_text'}.get(entry.datatype)
                         if propname:
                             val.prop(entry,propname,text='Value')
                     details=[]
@@ -3605,11 +4377,11 @@ def _main_tick():
             _status_set('setup', state='not_ready', phase=0,
                         message='Local tools were removed; reinstalling in the background')
             _begin_background_setup()
-    if _AUTO_PREP_REQUEST and not _tools_enabled():
+    if _AUTO_PREP_REQUEST and 'background_mode' not in _AUTO_PREP_REQUEST[1] and not _tools_enabled():
         _AUTO_PREP_REQUEST = None
     if (_AUTO_PREP_REQUEST and time.monotonic() >= _AUTO_PREP_REQUEST[0]
-            and _setup_ready() and not _setup_in_progress()
-            and _status_get('setup').get('state') != 'error'):
+            and ('background_mode' in _AUTO_PREP_REQUEST[1] or (_setup_ready() and not _setup_in_progress()
+            and _status_get('setup').get('state') != 'error'))):
         active = (_status_get('prep').get('state') == 'working')
         with _LOCK:
             active = active or any(j.get('state') in ('queued','running','importing') for j in _JOBS.values())
@@ -3639,7 +4411,7 @@ def _main_tick():
                 thumb = _file_thumbnail('prepared', path)
                 _status_set('prep', state='ok' if thumb is not None and thumb.icon_id > 0 else 'waiting_preview',
                             signature=signature, phase=_PREP_TOTAL_STEPS, preview_started_at=time.monotonic(),
-                            message=('Prepared %sx%s' % tuple(report['canvas'])) if thumb is not None and thumb.icon_id > 0 else
+                            message=(('Prepared %sx%s' % tuple(report['canvas']) if report.get('canvas') else 'Original image ready')) if thumb is not None and thumb.icon_id > 0 else
                             'PNG saved. Blender is loading the thumbnail...', report=report)
             did_import = True
     except queue.Empty:
@@ -3670,7 +4442,7 @@ def _main_tick():
                 if thumb is not None and thumb.icon_id > 0:
                     report = prep.get('report') or {}
                     _status_set('prep', state='ok', phase=_PREP_TOTAL_STEPS,
-                                message='Prepared %sx%s' % tuple(report.get('canvas', [0, 0])))
+                                message='Prepared %sx%s' % tuple(report.get('canvas') or [0, 0]))
                 elif time.monotonic() - prep.get('preview_started_at', time.monotonic()) > 15:
                     _status_set('prep', state='preview_delayed',
                                 message='PNG is ready. Thumbnail delayed: use reload or open PNG.')
@@ -3679,6 +4451,18 @@ def _main_tick():
     try:
         prefs = bpy.context.preferences.addons[__name__].preferences
         identity = _identity(prefs.tiiny_api_url, prefs.tiiny_api_key)
+        global _INITIAL_PROBE_KEY, _MODEL_SYNCING
+        if prefs.tiiny_api_key.strip() and _INITIAL_PROBE_KEY != identity:
+            _INITIAL_PROBE_KEY = identity
+            _start_probe('connection', bpy.context)
+        while not _PENDING_MODEL_SELECTION.empty():
+            ident, requested, selected, seq = _PENDING_MODEL_SELECTION.get_nowait()
+            if ident == identity and requested == prefs.tiiny_model and (seq is None or seq == _PROBE_SEQUENCE):
+                _MODEL_SYNCING = True
+                try:
+                    prefs.tiiny_model = selected
+                finally:
+                    _MODEL_SYNCING = False
         scene = bpy.context.scene
         _sync_controls(scene, identity, prefs.tiiny_model)
         if bpy.context.window_manager:
@@ -3699,6 +4483,7 @@ def _clear_session_images(*args):
     global _AUTO_PREP_REQUEST
     _AUTO_PREP_REQUEST=None
     _IMAGE_SELECTIONS.clear()
+    _VIEW_SELECTIONS.clear()
     _clear_thumbnail('original')
     _clear_thumbnail('prepared')
     for scene in getattr(getattr(bpy,'data',None),'scenes',[]):
@@ -3707,6 +4492,8 @@ def _clear_session_images(*args):
         props=scene.tiiny_settings
         # Do not create directories or start preprocessing here.
         props.image=''
+        if hasattr(props, 'reference_views'):
+            props.reference_views.clear()
         props.original_preview=None
         props.prepared_preview=None
         props.prepared_image=''
@@ -3729,10 +4516,10 @@ def _on_file_loaded(_dummy):
 
 
 _CLASSES = (
-    TIINY_PG_Control, TIINY_PG_Settings, TIINY_Preferences,
-    TIINY_OT_InstallTools, TIINY_OT_RemoveTools, TIINY_OT_CleanUninstall, TIINY_OT_OpenPrepLog, TIINY_OT_CopyJobMessage, TIINY_OT_CopyImagePath, TIINY_OT_CheckConnection, TIINY_OT_CheckModel, TIINY_OT_SaveCaps,
+    TIINY_PG_Control, TIINY_PG_ReferenceView, TIINY_PG_Settings, TIINY_Preferences, TIINY_OT_ViewAction,
+    TIINY_OT_UnloadModel, TIINY_OT_InstallTools, TIINY_OT_RemoveTools, TIINY_OT_CleanUninstall, TIINY_OT_OpenPrepLog, TIINY_OT_CopyJobMessage, TIINY_OT_CopyImagePath, TIINY_OT_CheckConnection, TIINY_OT_CheckModel, TIINY_OT_SaveCaps,
     TIINY_OT_SelectQuality, TIINY_OT_SelectImage, TIINY_OT_ClearImage, TIINY_OT_PrepareImage, TIINY_OT_RefreshThumbnails, TIINY_OT_OpenPrepared,
-    TIINY_OT_Generate, TIINY_OT_Cancel, TIINY_PT_Main, TIINY_PT_Advanced,
+    TIINY_OT_Generate, TIINY_OT_Cancel, TIINY_OT_PauseResume, TIINY_PT_Main, TIINY_PT_Advanced,
 )
 
 

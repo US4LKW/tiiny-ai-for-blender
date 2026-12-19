@@ -4,18 +4,18 @@
 
 **Turn photographs and reference images into textured 3D models in Blender, powered by your local Tiiny AI Pocket Lab.**
 
-**First Community Preview · v0.1.0 · Blender 4.3+ · MIT License**
+**Community Preview · v0.2.0 · Blender 4.3+ · MIT License**
 
-[**Download the Blender extension (.zip)**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.1.0/tiiny_ai_for_blender-0.1.0.zip) · [**Illustrated User Guide**](docs/USER_GUIDE.md) · [Release Notes](https://github.com/US4LKW/tiiny-ai-for-blender/releases) · [Report an Issue](https://github.com/US4LKW/tiiny-ai-for-blender/issues)
+[**Download the Blender extension (.zip)**](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip) · [**Current Workflow Guide**](docs/WORKFLOW_v0.2.0.md) · [Release Notes](https://github.com/US4LKW/tiiny-ai-for-blender/releases) · [Report an Issue](https://github.com/US4LKW/tiiny-ai-for-blender/issues)
 
 > **Independent community project.** This is not an official product of Blender, Tiiny AI, Tencent, or Microsoft. A compatible Tiiny AI Pocket Lab is required for 3D generation. The extension does not itself run the 3D models on your computer, and no separate Blender MCP server is required.
 
 ## What can it do?
 
-- Generate 3D geometry from an image with **Tencent Hunyuan3D 2.1** or **Microsoft TRELLIS.2 4B** running on Tiiny.
+- Generate 3D geometry from an image with **Tencent Hunyuan3D 2.1**, **Microsoft TRELLIS.2 4B**, or **TencentARC Pixal3D** running on Tiiny.
 - Optionally generate **PBR colors and materials** and automatically import the resulting **GLB** into Blender.
 - Prepare an ordinary photo with optional local **background removal, alpha-mask cleanup, cropping, centering, and resizing**.
-- Turn the local image tools **off** to send a self-prepared image directly to Tiiny.
+- Choose local AI, Tiiny AI, or no background removal independently of Pillow post-processing. Choose Single or Multiple reference views when supported. Load and unload engines from Blender, with NPU memory checks.
 - Choose **Draft, Standard, Maximum, or Custom** quality, with model-specific controls sourced from the Tiiny API.
 - View step-by-step progress, cancel local waiting, and save diagnostic information for troubleshooting.
 - Save generated models to a folder of your choice.
@@ -25,9 +25,9 @@
 | Feature | Details |
 | --- | --- |
 | Blender | Version **4.3 or newer** (demonstrated with Blender 5.3) |
-| 3D engines | `Tencent/Hunyuan3d-2.1`, `microsoft/TRELLIS.2-4B` |
+| 3D engines | `Tencent/Hunyuan3d-2.1`, `microsoft/TRELLIS.2-4B`, `TencentARC/Pixal3D` |
 | 3D computation | Runs on **Tiiny AI Pocket Lab** |
-| Optional image preparation | Local ISNet/rembg tools; initial Internet download required |
+| Optional image preparation | Local BiRefNet/rembg or on-device Tiiny BiRefNet; bundled Pillow for post-processing |
 | Output | GLB geometry with optional PBR materials |
 | Control | Direct Tiiny API; **no external MCP bridge required** |
 | License | MIT — see [LICENSE](LICENSE) and [credits](#license-credits-and-image-rights) |
@@ -58,7 +58,7 @@ I did not isolate the subject manually in Photoshop. I loaded the original photo
 
 During development I discovered that small shadows, weak alpha pixels, background clutter, and framing can become unwanted geometry. I wanted to reduce the need for repetitive manual editing, so I integrated optional local image-preparation tools into the add-on.
 
-They can remove a background, clean weak mask residues, center and crop a subject, and produce a prepared PNG. **You remain in control:** uncheck **Use local image tools** in Preferences and use your own reference image without local segmentation or resizing.
+They can remove a background, clean weak mask residues, center and crop a subject, and produce a prepared PNG. **You remain in control:** choose Background = None and disable Post-processing to send a fully prepared image unchanged. Optional local AI can be disabled or removed in Preferences; Pillow remains available.
 
 ## Supported 3D engines
 
@@ -66,20 +66,22 @@ They can remove a background, clean weak mask residues, center and crop a subjec
 
 **TRELLIS.2 4B** is a fast and interesting alternative, especially worth experimenting with for simpler objects. It can also produce holes, unwanted internal surfaces, and other geometry artifacts on some inputs. Its **1024/high** path is experimental on Tiiny; the add-on includes a separate confirmation control for that mode.
 
+**Pixal3D** provides a 1024-cascade image-to-3D pipeline, single-view and supported multi-view profiles. Multi-view input and advanced controls are new preview features.
+
 Because TRELLIS.2 has many configurable parameters, I kept advanced controls accessible. If you find better preset combinations or a reliable way to reduce mesh artifacts, please share your results in [Issues](https://github.com/US4LKW/tiiny-ai-for-blender/issues) or Discussions after they are enabled.
 
 ## Quick installation
 
-1. Download **[`tiiny_ai_for_blender-0.1.0.zip`](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.1.0/tiiny_ai_for_blender-0.1.0.zip)**. **Do not extract it.** Do not install GitHub's automatically generated repository ZIP as the Blender extension.
+1. Download **[`tiiny_ai_for_blender-0.2.0.zip`](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip)**. **Do not extract it.** Do not install GitHub's automatically generated repository ZIP as the Blender extension.
 2. In Blender, open **Edit → Preferences → Get Extensions**. Open the menu and choose **Install from Disk**.
 3. Select the extension ZIP and enable **Tiiny AI** if prompted.
 4. Find **Tiiny AI** under **Preferences → Add-ons**. Enter the Tiiny API address (for example `http://tiinyhost.local`) and your personal API key. Never publish your key.
-5. Choose an input folder and an output folder, select Hunyuan3D or TRELLIS.2, then test the connection and read the selected model's capabilities.
+5. Choose an input folder and an output folder, select Hunyuan3D, TRELLIS.2 or Pixal3D, then check the connection. The extension discovers installed engines, checks NPU memory and loads the selected engine.
 6. In the 3D Viewport, press **N**, open the **Tiiny AI** sidebar, choose an image and click **Generate 3D + Import GLB**.
 
-If **Use local image tools** is enabled (the default), the add-on first sets up a private local environment and an ISNet segmentation model. The first download may take several minutes. The status is displayed in Blender; later runs reuse the cache. You can disable the local tools and work with an already prepared image immediately.
+Pillow is bundled in the installer. Optional **local AI background removal** installs BiRefNet in an isolated environment (enabled by default). While it installs or if it is disabled, Auto uses Tiiny background removal. Choose None and disable Post-processing to use an already prepared image unchanged. The local AI cache may be removed separately in Preferences. For source builds, run `python tools/build_extension.py` to include the pinned Pillow wheels.
 
-**[Follow the illustrated installation, use, and removal guide →](docs/USER_GUIDE.md)**
+**[Follow the current workflow and installation guide](docs/WORKFLOW_v0.2.0.md)**
 
 ## Documentation
 
@@ -91,7 +93,7 @@ If **Use local image tools** is enabled (the default), the add-on first sets up 
 - [Network and Cancellation](docs/NETWORK_AND_CANCELLATION.md)
 - [Troubleshooting Image Preparation](docs/PREVIEW_BACKGROUND_TROUBLESHOOTING.md)
 - [Development History](docs/DEVELOPMENT_HISTORY.md)
-- [First Release Notes](RELEASE_NOTES_v0.1.0.md)
+- [v0.2.0 Release Notes](RELEASE_NOTES_v0.2.0.md)
 
 ## Community and feedback
 

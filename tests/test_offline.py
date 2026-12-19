@@ -201,7 +201,7 @@ identity='test_fingerprint'
 orig_request=a._request
 orig_caps=a._get_caps
 try:
-    a._request=lambda *x,**kw: {'cpu':0}
+    a._request=lambda method, base, key, path, **kw: ([{'id': a.MODELS[0][0], 'status': 'downloaded'}] if path.startswith('/api/v1/models/?') else {'instances': {'running': [{'model_id': a.MODELS[0][0], 'status': 'running'}]}})
     def no_model(*args): raise RuntimeError('3D model unavailable (HTTP 503)')
     a._get_caps=no_model
     a._probe_worker('connection','http://tiinyhost.local','right-key','Tencent/Hunyuan3d-2.1',identity)

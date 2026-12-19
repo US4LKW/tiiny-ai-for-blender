@@ -1,0 +1,3076 @@
+{
+  "model": "hunyuan3d",
+  "stages": [
+    "background",
+    "shape",
+    "simplify",
+    "render",
+    "texture",
+    "export"
+  ],
+  "inference_qualities": [
+    "fast",
+    "balance",
+    "quality"
+  ],
+  "asset_qualities": [
+    "fast",
+    "balance",
+    "quality"
+  ],
+  "inputs": {
+    "background": [
+      "image"
+    ],
+    "shape": [
+      "image"
+    ],
+    "simplify": [
+      "mesh"
+    ],
+    "render": [
+      "mesh"
+    ],
+    "texture": [
+      "condition_artifact",
+      "image",
+      "mesh"
+    ],
+    "export": [
+      "material_artifact",
+      "mesh_glb",
+      "projection_bundle",
+      "projection_image"
+    ]
+  },
+  "params": {
+    "background": [
+      "return_mask"
+    ],
+    "shape": [
+      "auto_smooth_angle",
+      "guidance_scale",
+      "mc_level",
+      "merge_vertices",
+      "runtime_profile",
+      "shade_type",
+      "step"
+    ],
+    "simplify": [
+      "decimation_method",
+      "simplify",
+      "target_faces"
+    ],
+    "render": [
+      "camera_azims",
+      "camera_distance",
+      "camera_elevs",
+      "image_size",
+      "mesh_scale_factor",
+      "num_views",
+      "orth_scale",
+      "view_ids"
+    ],
+    "texture": [
+      "camera_azims",
+      "camera_elevs",
+      "export",
+      "export_options",
+      "guidance_scale",
+      "image_size",
+      "num_views",
+      "paint_step"
+    ],
+    "export": [
+      "depth_tolerance",
+      "output_name",
+      "photo_projection",
+      "supersample",
+      "texture_size"
+    ]
+  },
+  "parameter_presets": {
+    "version": 1,
+    "defaults": {
+      "pipeline_type": "shape",
+      "inference_quality": "balance",
+      "asset_quality": "balance"
+    },
+    "output_pipelines": {
+      "draft": "shape",
+      "standard": "shape",
+      "high": "shape"
+    },
+    "output_values": {
+      "draft": {
+        "geo_query_profile": {
+          "value": "fast",
+          "source": "Output: draft",
+          "state": "resolved"
+        },
+        "octree_resolution": {
+          "value": 192,
+          "source": "Output: draft",
+          "state": "resolved"
+        },
+        "bounds": {
+          "value": 1.01,
+          "source": "Output: draft",
+          "state": "resolved"
+        }
+      },
+      "standard": {
+        "geo_query_profile": {
+          "value": "standard",
+          "source": "Output: standard",
+          "state": "resolved"
+        },
+        "octree_resolution": {
+          "value": 384,
+          "source": "Output: standard",
+          "state": "resolved"
+        },
+        "bounds": {
+          "value": 1.01,
+          "source": "Output: standard",
+          "state": "resolved"
+        }
+      },
+      "high": {
+        "geo_query_profile": {
+          "value": "high",
+          "source": "Output: high",
+          "state": "resolved"
+        },
+        "octree_resolution": {
+          "value": 512,
+          "source": "Output: high",
+          "state": "resolved"
+        },
+        "bounds": {
+          "value": 1.01,
+          "source": "Output: high",
+          "state": "resolved"
+        }
+      }
+    },
+    "variants": {
+      "shape": {
+        "shape|default": {
+          "step": {
+            "value": 50,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "runtime_profile": {
+            "value": "balance",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "guidance_scale": {
+            "value": 5.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "mc_level": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "shade_type": {
+            "value": "SMOOTH",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "auto_smooth_angle": {
+            "value": 60.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "merge_vertices": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "geo_query_profile": {
+            "value": "standard",
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "octree_resolution": {
+            "value": 384,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "bounds": {
+            "value": 1.01,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          }
+        },
+        "shape|fast": {
+          "step": {
+            "value": 30,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "runtime_profile": {
+            "value": "fast",
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 5.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "mc_level": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "shade_type": {
+            "value": "SMOOTH",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "auto_smooth_angle": {
+            "value": 60.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "merge_vertices": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "geo_query_profile": {
+            "value": "standard",
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "octree_resolution": {
+            "value": 384,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "bounds": {
+            "value": 1.01,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          }
+        },
+        "shape|balance": {
+          "step": {
+            "value": 50,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "runtime_profile": {
+            "value": "balance",
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 5.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "mc_level": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "shade_type": {
+            "value": "SMOOTH",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "auto_smooth_angle": {
+            "value": 60.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "merge_vertices": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "geo_query_profile": {
+            "value": "standard",
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "octree_resolution": {
+            "value": 384,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "bounds": {
+            "value": 1.01,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          }
+        },
+        "shape|quality": {
+          "step": {
+            "value": 50,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "runtime_profile": {
+            "value": "quality",
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 5.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "mc_level": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "shade_type": {
+            "value": "SMOOTH",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "auto_smooth_angle": {
+            "value": 60.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "merge_vertices": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "geo_query_profile": {
+            "value": "standard",
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "octree_resolution": {
+            "value": 384,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          },
+          "bounds": {
+            "value": 1.01,
+            "source": "Package geometry profile",
+            "state": "resolved"
+          }
+        }
+      },
+      "simplify": {
+        "shape|default": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|fast": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|balance": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|quality": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "render": {
+        "shape|default": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|fast": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|balance": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|quality": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "texture": {
+        "shape|default": {
+          "paint_step": {
+            "value": 15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|fast": {
+          "paint_step": {
+            "value": 12,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|balance": {
+          "paint_step": {
+            "value": 15,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|quality": {
+          "paint_step": {
+            "value": 25,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "export": {
+        "shape|default": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|fast": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 1024,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|balance": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "shape|quality": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      }
+    },
+    "pipeline_independent": {
+      "simplify": {
+        "default": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "simplify": {
+            "value": true,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "target_faces": {
+            "value": 40000,
+            "source": "Package Paint face budget",
+            "state": "resolved"
+          },
+          "decimation_method": {
+            "value": "fast_qem",
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "render": {
+        "default": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "view_ids": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "mesh_scale_factor": {
+            "value": 1.15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "camera_distance": {
+            "value": 1.45,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "orth_scale": {
+            "value": 1.2,
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "texture": {
+        "default": {
+          "paint_step": {
+            "value": 15,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "paint_step": {
+            "value": 12,
+            "source": "Inference: fast",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "paint_step": {
+            "value": 15,
+            "source": "Inference: balance",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "paint_step": {
+            "value": 25,
+            "source": "Inference: quality",
+            "state": "resolved",
+            "preset": "inference_quality"
+          },
+          "guidance_scale": {
+            "value": 3.0,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "image_size": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "num_views": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_elevs": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "camera_azims": {
+            "value": null,
+            "source": "Runtime / input dependent",
+            "state": "runtime"
+          },
+          "export": {
+            "value": false,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "export_options": {
+            "value": {
+              "projection_image": null,
+              "projection_bundle": null,
+              "photo_projection": {
+                "enabled": false,
+                "fit_camera": true,
+                "lock_azimuth": false,
+                "camera": {
+                  "projection": "orthographic",
+                  "azimuth": 0.0,
+                  "elevation": 0.0,
+                  "roll": 0.0,
+                  "distance": 3.0,
+                  "scale": 1.2,
+                  "fov_y": 40.0,
+                  "offset_x": 0.0,
+                  "offset_y": 0.0
+                },
+                "min_fit_iou": 0.5,
+                "min_view_cosine": 0.25,
+                "mask_erosion": 2,
+                "feather_pixels": 3,
+                "depth_tolerance": 0.002,
+                "max_photo_size": 2048
+              },
+              "output_name": null,
+              "asset_quality": null,
+              "texture_size": null,
+              "supersample": 1,
+              "depth_tolerance": 0.003
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      },
+      "export": {
+        "default": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "fast": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 1024,
+            "source": "Asset: fast",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "balance": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: balance",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        },
+        "quality": {
+          "output_name": {
+            "value": "painted.glb",
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "texture_size": {
+            "value": 2048,
+            "source": "Asset: quality",
+            "state": "resolved",
+            "preset": "asset_quality"
+          },
+          "supersample": {
+            "value": 1,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "depth_tolerance": {
+            "value": 0.003,
+            "source": "Service default",
+            "state": "resolved"
+          },
+          "photo_projection": {
+            "value": {
+              "enabled": false,
+              "fit_camera": true,
+              "lock_azimuth": false,
+              "camera": {
+                "projection": "orthographic",
+                "azimuth": 0.0,
+                "elevation": 0.0,
+                "roll": 0.0,
+                "distance": 3.0,
+                "scale": 1.2,
+                "fov_y": 40.0,
+                "offset_x": 0.0,
+                "offset_y": 0.0
+              },
+              "min_fit_iou": 0.5,
+              "min_view_cosine": 0.25,
+              "mask_erosion": 2,
+              "feather_pixels": 3,
+              "depth_tolerance": 0.002,
+              "max_photo_size": 2048
+            },
+            "source": "Service default",
+            "state": "resolved"
+          }
+        }
+      }
+    }
+  },
+  "stage_specs": {
+    "background": {
+      "required_inputs": [
+        "image"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded input image",
+          "title": "Image"
+        }
+      },
+      "params": {
+        "return_mask": {
+          "default": false,
+          "description": "Include a separate alpha-mask image in the background-removal result.",
+          "title": "Return Mask",
+          "type": "boolean",
+          "x-ui": {
+            "label": "Return alpha mask",
+            "group": "Background",
+            "advanced": true,
+            "rerun_from": "background",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "shape": {
+      "required_inputs": [
+        "image"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded input image",
+          "title": "Image"
+        }
+      },
+      "params": {
+        "step": {
+          "default": 50,
+          "description": "Number of Shape diffusion steps. More steps increase inference time; quality need not improve monotonically.",
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Step",
+          "type": "integer",
+          "x-ui": {
+            "label": "Sampling steps",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "runtime_profile": {
+          "default": "balance",
+          "description": "Geometry query strategy: fast uses 64 sparse, balance uses 192 sparse, quality uses dense queries. Changes decode time/memory independently of diffusion steps and output resolution.",
+          "enum": [
+            "fast",
+            "balance",
+            "quality"
+          ],
+          "title": "Runtime Profile",
+          "type": "string",
+          "x-ui": {
+            "label": "Geometry decoder strategy",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "guidance_scale": {
+          "default": 5.0,
+          "description": "Conditioning strength for this stage. Higher values follow the reference more strongly and can introduce artifacts.",
+          "maximum": 30.0,
+          "minimum": 0.0,
+          "title": "Guidance Scale",
+          "type": "number",
+          "x-ui": {
+            "label": "Guidance scale",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "mc_level": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Isosurface threshold for Hunyuan Shape extraction. Changes the generated surface and can remove or expand small details.",
+          "title": "Mc Level",
+          "x-ui": {
+            "label": "Surface level",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "shade_type": {
+          "default": "SMOOTH",
+          "description": "Normal/shading mode written into the Shape preview GLB.",
+          "enum": [
+            "SMOOTH",
+            "FLAT",
+            "AUTO_SMOOTH",
+            "NONE"
+          ],
+          "title": "Shade Type",
+          "type": "string",
+          "x-ui": {
+            "label": "Shading",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "auto_smooth_angle": {
+          "default": 60.0,
+          "description": "Angle threshold used by AUTO_SMOOTH shading.",
+          "minimum": 0.0,
+          "title": "Auto Smooth Angle",
+          "type": "number",
+          "x-ui": {
+            "label": "Smooth angle (degrees)",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "merge_vertices": {
+          "default": false,
+          "description": "Merge coincident vertices during Shape GLB export.",
+          "title": "Merge Vertices",
+          "type": "boolean",
+          "x-ui": {
+            "label": "Merge vertices",
+            "group": "Surface",
+            "advanced": true,
+            "rerun_from": "shape",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [
+        "seed",
+        "output_precision",
+        "inference_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "simplify": {
+      "required_inputs": [
+        "mesh"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "mesh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded GLB mesh",
+          "title": "Glb"
+        }
+      },
+      "params": {
+        "simplify": {
+          "default": true,
+          "description": "Enable the optional mesh simplification stage.",
+          "title": "Simplify",
+          "type": "boolean",
+          "x-ui": {
+            "label": "Simplify mesh",
+            "group": "Geometry",
+            "advanced": false,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "target_faces": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Requested triangle count. QSlim topology constraints can prevent reaching the target; increase it if simplification is rejected.",
+          "title": "Max Faces",
+          "x-ui": {
+            "label": "Target faces",
+            "group": "Geometry",
+            "advanced": false,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the selected asset-quality preset or service default."
+          }
+        },
+        "decimation_method": {
+          "default": "fast_qem",
+          "enum": [
+            "qslim",
+            "fast_qem"
+          ],
+          "title": "Decimation Method",
+          "type": "string",
+          "description": "qslim preserves topology and may reject unreachable targets; fast_qem prioritizes speed without those guarantees. Applies only when decimation is enabled and face count exceeds the target. No automatic algorithm fallback. Defaults: TRELLIS/Pixal3D/LocalMeshEngine=qslim, Hunyuan3D Geometry=fast_qem.",
+          "x-ui": {
+            "label": "Decimation algorithm",
+            "group": "Geometry",
+            "advanced": true,
+            "rerun_from": "simplify",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "render": {
+      "required_inputs": [
+        "mesh"
+      ],
+      "optional_inputs": [],
+      "input_schemas": {
+        "mesh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded simplified GLB mesh",
+          "title": "Glb"
+        }
+      },
+      "params": {
+        "camera_elevs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Per-view render elevations in degrees; must match azimuths and the model view count.",
+          "title": "Camera Elevs",
+          "x-ui": {
+            "label": "Camera elevations (JSON)",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "camera_azims": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Per-view render azimuths in degrees; must match elevations and the model view count.",
+          "title": "Camera Azims",
+          "x-ui": {
+            "label": "Camera azimuths (JSON)",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "view_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "View Ids",
+          "description": "Unique stable IDs for editable condition views, in camera order.",
+          "x-ui": {
+            "label": "Condition view IDs (JSON)",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "image_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condition render size. Must match the exported Paint model; arbitrary sizes are not supported.",
+          "title": "Image Size",
+          "x-ui": {
+            "label": "Condition image size",
+            "initial_value": 512,
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "num_views": {
+          "anyOf": [
+            {
+              "maximum": 16,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condition view count",
+          "title": "Num Views",
+          "x-ui": {
+            "label": "Num Views",
+            "group": "Render",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "mesh_scale_factor": {
+          "default": 1.15,
+          "description": "Scale of the normalized mesh used to render Paint conditions. Preserve it when editing the condition package.",
+          "exclusiveMinimum": 0.0,
+          "title": "Mesh Scale Factor",
+          "type": "number",
+          "x-ui": {
+            "label": "Paint mesh scale",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "camera_distance": {
+          "default": 1.45,
+          "description": "Distance of the orthographic cameras used to render Paint conditions.",
+          "exclusiveMinimum": 0.0,
+          "title": "Camera Distance",
+          "type": "number",
+          "x-ui": {
+            "label": "Paint camera distance",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "orth_scale": {
+          "default": 1.2,
+          "description": "Orthographic camera span for Paint conditions. Larger values show more surrounding space.",
+          "exclusiveMinimum": 0.0,
+          "title": "Orth Scale",
+          "type": "number",
+          "x-ui": {
+            "label": "Orthographic scale",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "render",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        }
+      },
+      "definitions": {},
+      "controls": [],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "texture": {
+      "required_inputs": [
+        "image"
+      ],
+      "optional_inputs": [
+        "condition_artifact",
+        "mesh"
+      ],
+      "input_schemas": {
+        "image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 encoded texture reference image",
+          "title": "Ref Image"
+        },
+        "mesh": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Current Shape or Simplify GLB; mutually exclusive with condition_artifact",
+          "title": "Glb"
+        },
+        "condition_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Editable ZIP returned by the render stage",
+          "title": "Condition Artifact"
+        }
+      },
+      "params": {
+        "paint_step": {
+          "default": 15,
+          "description": "Number of Paint diffusion steps. An explicit value overrides the inference-quality preset.",
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Paint Step",
+          "type": "integer",
+          "x-ui": {
+            "label": "Texture sampling steps",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "guidance_scale": {
+          "default": 3.0,
+          "description": "Conditioning strength for this stage. Higher values follow the reference more strongly and can introduce artifacts.",
+          "maximum": 30.0,
+          "minimum": 0.0,
+          "title": "Paint Guidance Scale",
+          "type": "number",
+          "x-ui": {
+            "label": "Guidance scale",
+            "group": "Sampling",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "image_size": {
+          "anyOf": [
+            {
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Condition render size. Must match the exported Paint model; arbitrary sizes are not supported.",
+          "title": "Image Size",
+          "x-ui": {
+            "label": "Condition image size",
+            "initial_value": 512,
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "num_views": {
+          "anyOf": [
+            {
+              "maximum": 16,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Paint multi-view count",
+          "title": "Num Views",
+          "x-ui": {
+            "label": "Num Views",
+            "group": "Texture",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "camera_elevs": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Per-view render elevations in degrees; must match azimuths and the model view count.",
+          "title": "Camera Elevs",
+          "x-ui": {
+            "label": "Camera elevations (JSON)",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "camera_azims": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Per-view render azimuths in degrees; must match elevations and the model view count.",
+          "title": "Camera Azims",
+          "x-ui": {
+            "label": "Camera azimuths (JSON)",
+            "group": "Condition views",
+            "advanced": true,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        },
+        "export": {
+          "default": false,
+          "title": "Export",
+          "type": "boolean",
+          "description": "Finish baking/export in the same Texture task. False preserves material-only behavior.",
+          "x-ui": {
+            "label": "Export final GLB",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "export_options": {
+          "$ref": "#/$defs/HunyuanTextureExportOptions",
+          "description": "Typed final-export options, used only when export=true. GLB and reusable intermediate artifacts are returned together.",
+          "x-ui": {
+            "label": "Texture export options (JSON)",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "texture",
+            "default_behavior": "Use the service or quality-preset default when omitted."
+          }
+        }
+      },
+      "definitions": {
+        "HunyuanTextureExportOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "projection_image": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "format": "path",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "Original RGBA photograph; alpha supplies the foreground mask",
+              "title": "Projection Image"
+            },
+            "projection_bundle": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "format": "path",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "description": "ZIP of original photos/masks and manifest.json with per-view cameras",
+              "title": "Projection Bundle"
+            },
+            "photo_projection": {
+              "$ref": "#/$defs/ProjectionOptions"
+            },
+            "output_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Output Name"
+            },
+            "asset_quality": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "fast",
+                    "balance",
+                    "quality"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Asset Quality"
+            },
+            "texture_size": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "default": null,
+              "title": "Texture Size"
+            },
+            "supersample": {
+              "default": 1,
+              "minimum": 1,
+              "title": "Supersample",
+              "type": "integer"
+            },
+            "depth_tolerance": {
+              "default": 0.003,
+              "minimum": 0,
+              "title": "Depth Tolerance",
+              "type": "number"
+            }
+          },
+          "title": "HunyuanTextureExportOptions",
+          "type": "object"
+        },
+        "OrbitCamera": {
+          "additionalProperties": false,
+          "description": "Y-up normalized GLB frame; azimuth zero is +Z, positive turns toward +X.\n\nDistances use scene bounding-box longest-side units. Offsets and field of\nview describe the padded square photo canvas, never the raw image pixels.",
+          "properties": {
+            "projection": {
+              "default": "orthographic",
+              "enum": [
+                "orthographic",
+                "perspective"
+              ],
+              "title": "Projection",
+              "type": "string"
+            },
+            "azimuth": {
+              "default": 0.0,
+              "title": "Azimuth",
+              "type": "number"
+            },
+            "elevation": {
+              "default": 0.0,
+              "maximum": 89.0,
+              "minimum": -89.0,
+              "title": "Elevation",
+              "type": "number"
+            },
+            "roll": {
+              "default": 0.0,
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "title": "Roll",
+              "type": "number"
+            },
+            "distance": {
+              "default": 3.0,
+              "exclusiveMinimum": 0.6,
+              "maximum": 100.0,
+              "title": "Distance",
+              "type": "number"
+            },
+            "scale": {
+              "default": 1.2,
+              "exclusiveMinimum": 0.01,
+              "maximum": 100.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "fov_y": {
+              "default": 40.0,
+              "exclusiveMaximum": 170.0,
+              "exclusiveMinimum": 1.0,
+              "title": "Fov Y",
+              "type": "number"
+            },
+            "offset_x": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset X",
+              "type": "number"
+            },
+            "offset_y": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset Y",
+              "type": "number"
+            }
+          },
+          "title": "OrbitCamera",
+          "type": "object"
+        },
+        "ProjectionOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "fit_camera": {
+              "default": true,
+              "title": "Fit Camera",
+              "type": "boolean"
+            },
+            "lock_azimuth": {
+              "default": false,
+              "title": "Lock Azimuth",
+              "type": "boolean"
+            },
+            "camera": {
+              "$ref": "#/$defs/OrbitCamera"
+            },
+            "min_fit_iou": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min Fit Iou",
+              "type": "number"
+            },
+            "min_view_cosine": {
+              "default": 0.25,
+              "exclusiveMaximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min View Cosine",
+              "type": "number"
+            },
+            "mask_erosion": {
+              "default": 2,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Mask Erosion",
+              "type": "integer"
+            },
+            "feather_pixels": {
+              "default": 3,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Feather Pixels",
+              "type": "integer"
+            },
+            "depth_tolerance": {
+              "default": 0.002,
+              "exclusiveMinimum": 0.0,
+              "maximum": 0.02,
+              "title": "Depth Tolerance",
+              "type": "number"
+            },
+            "max_photo_size": {
+              "default": 2048,
+              "maximum": 4096,
+              "minimum": 64,
+              "title": "Max Photo Size",
+              "type": "integer"
+            }
+          },
+          "title": "ProjectionOptions",
+          "type": "object"
+        }
+      },
+      "controls": [
+        "seed",
+        "inference_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {}
+    },
+    "export": {
+      "required_inputs": [
+        "material_artifact"
+      ],
+      "optional_inputs": [
+        "mesh_glb",
+        "projection_bundle",
+        "projection_image"
+      ],
+      "input_schemas": {
+        "material_artifact": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            }
+          ],
+          "description": "Base64 ZIP returned by the texture stage",
+          "title": "Material Artifact"
+        },
+        "mesh_glb": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional replacement GLB; defaults to the source mesh embedded in the material artifact",
+          "title": "Mesh Glb"
+        },
+        "projection_image": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Original RGBA photograph; alpha supplies the foreground mask",
+          "title": "Projection Image"
+        },
+        "projection_bundle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ZIP of original photos/masks and manifest.json with per-view cameras",
+          "title": "Projection Bundle"
+        }
+      },
+      "params": {
+        "output_name": {
+          "default": "painted.glb",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Output Name",
+          "type": "string",
+          "description": "GLB filename without directory components.",
+          "x-ui": {
+            "label": "Output filename",
+            "group": "Output",
+            "advanced": false,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "texture_size": {
+          "default": 2048,
+          "description": "Final baked texture resolution. Increasing it does not increase neural texture inference resolution.",
+          "minimum": 1,
+          "title": "Texture Size",
+          "type": "integer",
+          "x-ui": {
+            "label": "Texture size",
+            "group": "Baking",
+            "advanced": false,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "supersample": {
+          "default": 1,
+          "description": "Supersampling multiplier for Hunyuan texture baking. Higher values improve edges and increase cost.",
+          "minimum": 1,
+          "title": "Supersample",
+          "type": "integer",
+          "x-ui": {
+            "label": "Bake supersampling",
+            "group": "Baking",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "depth_tolerance": {
+          "default": 0.003,
+          "description": "Depth difference tolerated when checking visibility during Hunyuan baking. Excessive values can project across surfaces.",
+          "minimum": 0.0,
+          "title": "Depth Tolerance",
+          "type": "number",
+          "x-ui": {
+            "label": "Visibility depth tolerance",
+            "group": "Baking",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Use the documented default when omitted."
+          }
+        },
+        "photo_projection": {
+          "$ref": "#/$defs/ProjectionOptions",
+          "description": "Photo projection settings. Controls fitting, acceptance, masks and blending. In LocalMeshEngine, explicitly setting enabled=false disables automatic reference projection.",
+          "x-ui": {
+            "label": "Photo projection (JSON)",
+            "group": "Photo projection",
+            "advanced": true,
+            "rerun_from": "export",
+            "default_behavior": "Disabled unless explicitly requested; LocalMeshEngine automatically tries retained Shape photos with min_fit_iou=0.8."
+          }
+        }
+      },
+      "definitions": {
+        "OrbitCamera": {
+          "additionalProperties": false,
+          "description": "Y-up normalized GLB frame; azimuth zero is +Z, positive turns toward +X.\n\nDistances use scene bounding-box longest-side units. Offsets and field of\nview describe the padded square photo canvas, never the raw image pixels.",
+          "properties": {
+            "projection": {
+              "default": "orthographic",
+              "enum": [
+                "orthographic",
+                "perspective"
+              ],
+              "title": "Projection",
+              "type": "string"
+            },
+            "azimuth": {
+              "default": 0.0,
+              "title": "Azimuth",
+              "type": "number"
+            },
+            "elevation": {
+              "default": 0.0,
+              "maximum": 89.0,
+              "minimum": -89.0,
+              "title": "Elevation",
+              "type": "number"
+            },
+            "roll": {
+              "default": 0.0,
+              "maximum": 180.0,
+              "minimum": -180.0,
+              "title": "Roll",
+              "type": "number"
+            },
+            "distance": {
+              "default": 3.0,
+              "exclusiveMinimum": 0.6,
+              "maximum": 100.0,
+              "title": "Distance",
+              "type": "number"
+            },
+            "scale": {
+              "default": 1.2,
+              "exclusiveMinimum": 0.01,
+              "maximum": 100.0,
+              "title": "Scale",
+              "type": "number"
+            },
+            "fov_y": {
+              "default": 40.0,
+              "exclusiveMaximum": 170.0,
+              "exclusiveMinimum": 1.0,
+              "title": "Fov Y",
+              "type": "number"
+            },
+            "offset_x": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset X",
+              "type": "number"
+            },
+            "offset_y": {
+              "default": 0.0,
+              "maximum": 2.0,
+              "minimum": -2.0,
+              "title": "Offset Y",
+              "type": "number"
+            }
+          },
+          "title": "OrbitCamera",
+          "type": "object"
+        },
+        "ProjectionOptions": {
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "default": false,
+              "title": "Enabled",
+              "type": "boolean"
+            },
+            "fit_camera": {
+              "default": true,
+              "title": "Fit Camera",
+              "type": "boolean"
+            },
+            "lock_azimuth": {
+              "default": false,
+              "title": "Lock Azimuth",
+              "type": "boolean"
+            },
+            "camera": {
+              "$ref": "#/$defs/OrbitCamera"
+            },
+            "min_fit_iou": {
+              "default": 0.5,
+              "maximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min Fit Iou",
+              "type": "number"
+            },
+            "min_view_cosine": {
+              "default": 0.25,
+              "exclusiveMaximum": 1.0,
+              "minimum": 0.0,
+              "title": "Min View Cosine",
+              "type": "number"
+            },
+            "mask_erosion": {
+              "default": 2,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Mask Erosion",
+              "type": "integer"
+            },
+            "feather_pixels": {
+              "default": 3,
+              "maximum": 32,
+              "minimum": 0,
+              "title": "Feather Pixels",
+              "type": "integer"
+            },
+            "depth_tolerance": {
+              "default": 0.002,
+              "exclusiveMinimum": 0.0,
+              "maximum": 0.02,
+              "title": "Depth Tolerance",
+              "type": "number"
+            },
+            "max_photo_size": {
+              "default": 2048,
+              "maximum": 4096,
+              "minimum": 64,
+              "title": "Max Photo Size",
+              "type": "integer"
+            }
+          },
+          "title": "ProjectionOptions",
+          "type": "object"
+        }
+      },
+      "controls": [
+        "asset_quality"
+      ],
+      "input_choices": [],
+      "upload_aliases": {
+        "mesh": "mesh_glb"
+      }
+    }
+  },
+  "controls": {
+    "pause": true,
+    "resume": true,
+    "cancel": true,
+    "checkpoint": true
+  },
+  "output_precisions": {
+    "draft": {
+      "octree_resolution": 192
+    },
+    "standard": {
+      "octree_resolution": 384
+    },
+    "high": {
+      "octree_resolution": 512
+    }
+  },
+  "editable_views": {
+    "condition_stage": "render",
+    "condition_input": "condition_artifact",
+    "condition_channels": [
+      "normal",
+      "position"
+    ],
+    "material_channels": [
+      "albedo",
+      "mr"
+    ],
+    "view_count": 6,
+    "max_views": 9,
+    "dynamic_views": true,
+    "condition_image_size": 512,
+    "resolution_profiles": [
+      512,
+      768
+    ],
+    "reference_image_count": 1,
+    "texture_geometry_inputs": {
+      "exactly_one_of": [
+        "mesh",
+        "condition_artifact"
+      ]
+    }
+  },
+  "input_refs": true,
+  "server_version": "2.0.0",
+  "api_schema": "image-to-3d/v2",
+  "artifact_contract": "result.output.artifacts"
+}

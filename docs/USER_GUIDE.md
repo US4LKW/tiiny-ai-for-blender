@@ -1,3 +1,5 @@
+> **Version 0.2.0 update:** See the [current workflow guide](WORKFLOW_v0.2.0.md). The illustrations and some legacy screen labels below show the earlier release. Use the current release ZIP and the new Background, Post-processing, Load / Refresh and Advanced controls.
+
 # Tiiny AI for Blender — Complete Illustrated User Guide
 
 **Blender 4.3+ · Tiiny AI Pocket Lab · Hunyuan3D 2.1 · TRELLIS.2 4B**
@@ -52,7 +54,7 @@ Select **Get Extensions** in the Preferences sidebar. In the top-right menu, cho
 
 ### Step 3 — Locate the extension after installation
 
-Download **[`tiiny_ai_for_blender-0.1.0.zip`](../releases/tiiny_ai_for_blender-0.1.0.zip)**, then select **that ZIP without extracting it** in the file dialog. Use **Install from Disk** to finish. If an **Enable on Install** option is shown, keep it enabled.
+Download **[`tiiny_ai_for_blender-0.2.0.zip`](https://github.com/US4LKW/tiiny-ai-for-blender/releases/download/v0.2.0/tiiny_ai_for_blender-0.2.0.zip)**, then select **that ZIP without extracting it** in the file dialog. Use **Install from Disk** to finish. If an **Enable on Install** option is shown, keep it enabled.
 
 Next open **Preferences → Add-ons**, search for **Tiiny AI**, and expand its entry. Its type should be **Extension** and its version should be **0.1.0**.
 
@@ -201,7 +203,7 @@ If you want the extension back later, use **Get Extensions → Install from Disk
 | **Generated GLB is gray** | Enable PBR before generation, then use Blender's **Material Preview**. |
 | **TRELLIS has mesh holes or extra geometry** | Try Standard/512, review transparency, and compare advanced cleanup settings with diagnostics; none guarantee perfect geometry. |
 | **A job seems frozen** | Check the current stage and elapsed time. Avoid launching another heavy job on Tiiny while the first may still run. Stop only if necessary; a disconnected device cannot confirm remote cancellation. |
-| **Installer not recognized** | Choose the ready-to-install `tiiny_ai_for_blender-0.1.0.zip`, not the repository source ZIP. |
+| **Installer not recognized** | Choose the ready-to-install `tiiny_ai_for_blender-0.2.0.zip`, not the repository source ZIP. |
 
 More troubleshooting: [First Run](FIRST_RUN_IMAGE_PREPARATION.md), [Local Tools Setup](LOCAL_TOOLS_SETUP.md), [Background & Preview Troubleshooting](PREVIEW_BACKGROUND_TROUBLESHOOTING.md), and [Network and Cancellation](NETWORK_AND_CANCELLATION.md).
 

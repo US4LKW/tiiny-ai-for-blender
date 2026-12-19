@@ -10,7 +10,7 @@ EXT = ROOT / 'tiiny_ai_for_blender'
 manifest = tomllib.loads((EXT / 'blender_manifest.toml').read_text('utf8'))
 assert manifest['schema_version'] == '1.0.0'
 assert manifest['id'] == 'tiiny_ai_for_blender'
-assert manifest['version'] == '0.1.0'
+assert manifest['version'] == '0.2.0'
 assert manifest['type'] == 'add-on'
 assert manifest['license'] == ['SPDX:MIT']
 assert (EXT / '__init__.py').is_file()
@@ -29,7 +29,7 @@ spec = importlib.util.spec_from_file_location(module_name, EXT / '__init__.py', 
 package = importlib.util.module_from_spec(spec)
 sys.modules[module_name] = package
 spec.loader.exec_module(package)
-assert package.EXTENSION_VERSION == (0, 1, 0)
+assert package.EXTENSION_VERSION == (0, 2, 0)
 assert package.TIINY_Preferences.bl_idname == module_name
 assert package._image_prep_home().name == 'TiinyAIForBlender'
 

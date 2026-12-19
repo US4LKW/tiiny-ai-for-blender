@@ -181,10 +181,13 @@ with tempfile.TemporaryDirectory() as temp:
 
 # Short success model message must not break into several rows in a narrow sidebar.
 original_get_caps=a._get_caps
+original_request=a._request
 try:
+    a._request=lambda method, base, key, path, **kw: ([{"id": a.MODELS[1][0], "status": "downloaded"}] if path.startswith("/api/v1/models/?") else {"instances": {"running": [{"model_id": a.MODELS[1][0], "status": "running"}]}})
     a._get_caps=lambda *args,**kw:{'stages':['shape','texture','export']}
     a._probe_worker('model','http://tiinyhost.local','test','microsoft/TRELLIS.2-4B','test-identity')
     assert a._status_get('model')['message']=='3D + PBR ready'
 finally:
     a._get_caps=original_get_caps
+    a._request=original_request
 print('PASS: optional tools enabled/disabled, startup panel, direct GLB settings, model label')

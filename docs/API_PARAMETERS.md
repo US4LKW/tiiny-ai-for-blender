@@ -1,3 +1,5 @@
+> **Version 0.2.0:** The live capability fixtures `tiiny_capabilities_*_0162.json` include updated Hunyuan3D, TRELLIS.2 and Pixal3D parameters. The add-on reads the active engine capabilities. The legacy fixtures and descriptions below remain useful for earlier device versions. See [current workflow](WORKFLOW_v0.2.0.md).
+
 # Parameters and precedence
 
 This guide describes the capability fixtures supplied with the add-on. The current response from the selected Tiiny device always takes precedence. A field accepted by the API is not proof that its native model implementation is identical to an upstream project.
