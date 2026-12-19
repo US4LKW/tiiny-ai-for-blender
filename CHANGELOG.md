@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 / dev-0.4.1 (same-version preview refresh)
+
+- Preserve the displayed prepared image when generation reuses the same cached PNG.
+- Keep valid previews when an option change leaves the preparation signature unchanged.
+- Serialize preparation requests and reuse a completed generation preparation to avoid duplicate background work.
+- Include the selected reference set in preparation signatures so adding, removing or reordering views updates the preview correctly.
+- Retain the existing image preparation algorithms, package version and model generation settings.
+
 ## 0.2.0 / dev-0.4.0
 
 - Support Pixal3D and model discovery, automatic NPU loading and memory management.

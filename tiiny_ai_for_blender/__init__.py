@@ -3,7 +3,7 @@
 # This edition does not embed an MCP server or connect to commercial model APIs.
 
 EXTENSION_VERSION = (0, 2, 0)
-DEVELOPMENT_BUILD = 'dev-0.4.0'
+DEVELOPMENT_BUILD = 'dev-0.4.1'
 # Cache provenance changes independently of the public/development version.
 _IMAGE_PREP_REVISION = 'mask-cleanup-1'
 LOCAL_SEGMENT_MODEL = 'birefnet-general'
@@ -137,6 +137,7 @@ _CAPABILITIES = {}  # Per-session cache: (url+key fingerprint, model) -> schema
 _PENDING_IMPORT = queue.Queue()
 _PENDING_PREVIEW = queue.Queue()
 _AUTO_PREP_REQUEST = None
+_PREP_THREAD = None
 _JOBS = {}
 _JOB_CANCEL_EVENTS = {}
 _JOB_REPORTS = {}
@@ -769,6 +770,13 @@ def _prep_signature(settings):
         fields.update({k: settings.get(k) for k in ('background_mode', 'postprocess', 'local_ready', 'force_segment', 'center', 'resize', 'model_build', 'preserve_frame')})
     fields['clean_mask'] = bool(settings.get('clean_mask', True))
     fields['clean_existing_alpha'] = bool(settings.get('clean_existing_alpha', False))
+    if settings.get('views'):
+        # The automatic preview job prepares every selected view, so its
+        # identity must include the whole reference set.
+        fields['views'] = []
+        for view in settings['views']:
+            view_stat = Path(view['path']).stat()
+            fields['views'].append(dict(view, mtime_ns=view_stat.st_mtime_ns, size=view_stat.st_size))
     # The destination is part of the cache key. Never reuse a preview from an old folder.
     fields['output_dir'] = str(Path(settings['output_dir']).expanduser().resolve())
     fields['mtime_ns'], fields['size'] = stat.st_mtime_ns, stat.st_size
@@ -1222,6 +1230,24 @@ def _prep_worker(settings):
                     started_at=started_at, message=str(exc))
 
 
+def _prep_running():
+    return (_PREP_THREAD is not None and _PREP_THREAD.is_alive()
+            or _status_get('prep').get('state') == 'working')
+
+
+def _start_preparation(settings):
+    global _PREP_THREAD
+    try:
+        signature = _prep_signature(settings)
+    except OSError:
+        signature = ''
+    _status_set('prep', state='working', signature=signature,
+                phase=1, started_at=time.monotonic(),
+                message='Preparing reference image...')
+    _PREP_THREAD = threading.Thread(target=_prep_worker, args=(settings,), daemon=True)
+    _PREP_THREAD.start()
+
+
 def _normalize_base(raw):
     raw = (raw or '').strip().rstrip('/')
     if raw.endswith('/v1'):
@@ -1521,8 +1547,7 @@ def _on_pref_model_change(self, context):
             props.quality = getattr(props, name, 'STANDARD') or 'STANDARD'
             if hasattr(props, 'view_mode'):
                 props.view_mode = getattr(props, _model_property(self.tiiny_model, 'view_mode'), 'SINGLE')
-            _invalidate_prepared(props)
-            _queue_auto_prepare(context)  # Only when the user selected a source this session.
+            _on_prep_option_change(props, context)
         if context is not None and self.tiiny_api_key.strip() and not _MODEL_SYNCING:
             _start_probe('model', context)
     except (AttributeError, RuntimeError, KeyError, ReferenceError):
@@ -3060,7 +3085,7 @@ def _begin_job(settings):
     if src.stat().st_size > 25 * 1024 * 1024:
         raise ValueError('Image is too large: limit 25 MB')
     with _LOCK:
-        if _status_get('prep').get('state') == 'working':
+        if _prep_running():
             raise RuntimeError('Image preparation is running; generate after it finishes')
         if any(j.get('submission_pending') for j in _JOBS.values()):
             raise RuntimeError('An earlier submission is still resolving. Check Tiiny before starting another job.')
@@ -3108,7 +3133,8 @@ def _invalidate_prepared(props):
     props.prepared_image = ''
     props.prepared_signature = ''
     _clear_thumbnail('prepared')
-    _status_set('prep', state='not_ready', signature='', message='Prepare an image to inspect it')
+    if not _prep_running():
+        _status_set('prep', state='not_ready', signature='', message='Prepare an image to inspect it')
 
 
 def _queue_auto_prepare(context):
@@ -3121,10 +3147,20 @@ def _queue_auto_prepare(context):
             _AUTO_PREP_REQUEST = None
             return
         settings = _settings_snapshot(context)
+        signature = _prep_signature(settings)
+        if (props.prepared_signature == signature and props.prepared_image
+                and Path(props.prepared_image).is_file()):
+            _AUTO_PREP_REQUEST = None
+            return
+        prep = _status_get('prep')
+        if prep.get('signature') == signature and prep.get('state') in ('working', 'waiting_preview'):
+            _AUTO_PREP_REQUEST = None
+            return
         # Debounce rapid GUI updates; the worker runs after a short idle period.
         _AUTO_PREP_REQUEST = (time.monotonic() + 0.6, settings)
-        _status_set('prep', state='queued', signature=_prep_signature(settings), phase=1,
-                    started_at=time.monotonic(), message='Preparing reference image queued...')
+        if not _prep_running():
+            _status_set('prep', state='queued', signature=signature, phase=1,
+                        started_at=time.monotonic(), message='Preparing reference image queued...')
     except (RuntimeError, KeyError, AttributeError, OSError):
         pass
 
@@ -3147,7 +3183,13 @@ def _on_view_mode_change(self, context):
 
 
 def _on_prep_option_change(self, context):
-    _invalidate_prepared(self)
+    try:
+        unchanged = (self.prepared_image and Path(self.prepared_image).is_file()
+                     and self.prepared_signature == _prep_signature(_settings_snapshot(context)))
+    except (AttributeError, KeyError, OSError, RuntimeError, ValueError):
+        unchanged = False
+    if not unchanged:
+        _invalidate_prepared(self)
     _queue_auto_prepare(context)
 
 
@@ -3295,6 +3337,8 @@ class TIINY_OT_ViewAction(bpy.types.Operator):
             if path:
                 _IMAGE_SELECTIONS[_scene_token(context.scene)] = path
                 props.image = path
+        if self.action != 'SELECT':
+            _on_prep_option_change(props, context)
         return {'FINISHED'}
 
 
@@ -3486,7 +3530,7 @@ class TIINY_Preferences(bpy.types.AddonPreferences):
 def _image_tools_busy():
     setup = _status_get('setup').get('state') in ('working','queued') or (
         _SETUP_THREAD is not None and _SETUP_THREAD.is_alive())
-    prep = _status_get('prep').get('state') in ('working','queued','waiting_preview')
+    prep = _prep_running() or _status_get('prep').get('state') in ('queued','waiting_preview')
     with _LOCK:
         jobs = any(v.get('state') in ('queued','running','importing') for v in _JOBS.values())
     return setup or prep or jobs
@@ -3639,7 +3683,7 @@ class TIINY_OT_UnloadModel(bpy.types.Operator):
 
     def execute(self, context):
         prefs = context.preferences.addons[__name__].preferences
-        if any(j.get('state') in ('queued', 'running', 'importing') for j in _JOBS.values()) or _status_get('prep').get('state') == 'working':
+        if any(j.get('state') in ('queued', 'running', 'importing') for j in _JOBS.values()) or _prep_running():
             self.report({'WARNING'}, 'Finish the active task before unloading a model')
             return {'CANCELLED'}
         base, key, model = prefs.tiiny_api_url, prefs.tiiny_api_key, prefs.tiiny_model
@@ -3796,14 +3840,12 @@ class TIINY_OT_PrepareImage(bpy.types.Operator):
         if not image.is_file():
             self.report({'ERROR'}, 'Choose an existing image first')
             return {'CANCELLED'}
-        if _status_get('prep').get('state') == 'working':
+        if _prep_running():
             self.report({'WARNING'}, 'Image preparation is already in progress')
             return {'CANCELLED'}
         global _AUTO_PREP_REQUEST
         _AUTO_PREP_REQUEST = None
-        _status_set('prep', state='working', phase=1, started_at=time.monotonic(),
-                    message='Preparing reference image...')
-        threading.Thread(target=_prep_worker,args=(settings,),daemon=True).start()
+        _start_preparation(settings)
         self.report({'INFO'}, 'Preparing image in the background')
         return {'FINISHED'}
 
@@ -4379,18 +4421,6 @@ def _main_tick():
             _begin_background_setup()
     if _AUTO_PREP_REQUEST and 'background_mode' not in _AUTO_PREP_REQUEST[1] and not _tools_enabled():
         _AUTO_PREP_REQUEST = None
-    if (_AUTO_PREP_REQUEST and time.monotonic() >= _AUTO_PREP_REQUEST[0]
-            and ('background_mode' in _AUTO_PREP_REQUEST[1] or (_setup_ready() and not _setup_in_progress()
-            and _status_get('setup').get('state') != 'error'))):
-        active = (_status_get('prep').get('state') == 'working')
-        with _LOCK:
-            active = active or any(j.get('state') in ('queued','running','importing') for j in _JOBS.values())
-        if not active:
-            _, settings = _AUTO_PREP_REQUEST
-            _AUTO_PREP_REQUEST = None
-            _status_set('prep', state='working', phase=1, started_at=time.monotonic(),
-                        message='Preparing image automatically...')
-            threading.Thread(target=_prep_worker,args=(settings,),daemon=True).start()
     did_import = False
     try:
         while True:
@@ -4407,15 +4437,32 @@ def _main_tick():
                 props.prepared_preview = None  # old data-block preview is no longer used
                 props.prepared_image = path
                 props.prepared_signature = signature
-                _clear_thumbnail('prepared')
                 thumb = _file_thumbnail('prepared', path)
                 _status_set('prep', state='ok' if thumb is not None and thumb.icon_id > 0 else 'waiting_preview',
                             signature=signature, phase=_PREP_TOTAL_STEPS, preview_started_at=time.monotonic(),
                             message=(('Prepared %sx%s' % tuple(report['canvas']) if report.get('canvas') else 'Original image ready')) if thumb is not None and thumb.icon_id > 0 else
                             'PNG saved. Blender is loading the thumbnail...', report=report)
+                # Generation can complete the same preparation that was queued
+                # for automatic processing. Preserve the cached preview.
+                if _AUTO_PREP_REQUEST:
+                    try:
+                        if _prep_signature(_AUTO_PREP_REQUEST[1]) == signature:
+                            _AUTO_PREP_REQUEST = None
+                    except OSError:
+                        pass
             did_import = True
     except queue.Empty:
         pass
+    if (_AUTO_PREP_REQUEST and time.monotonic() >= _AUTO_PREP_REQUEST[0]
+            and ('background_mode' in _AUTO_PREP_REQUEST[1] or (_setup_ready() and not _setup_in_progress()
+            and _status_get('setup').get('state') != 'error'))):
+        active = _prep_running()
+        with _LOCK:
+            active = active or any(j.get('state') in ('queued','running','importing') for j in _JOBS.values())
+        if not active:
+            _, settings = _AUTO_PREP_REQUEST
+            _AUTO_PREP_REQUEST = None
+            _start_preparation(settings)
     try:
         while True:
             jid, filename = _PENDING_IMPORT.get_nowait()

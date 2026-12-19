@@ -19,6 +19,10 @@ The original image is retained. Prepared PNGs, masks and generated GLBs are writ
 
 For a regular upgrade, install the new extension ZIP using Blender's extension manager. Restart Blender if it requests a restart. Existing optional AI weights and prepared images are retained. Verify the stored connection and selected engine.
 
+### Same-version installer refresh
+
+The latest 0.2.0 ZIP includes preview stability fixes (development build dev-0.4.1). Download it again and install it from disk even if Blender already shows version 0.2.0. If Blender does not replace the installed package, remove the extension using Blender's extension manager and install the refreshed ZIP. Keep the optional local AI environment for this update.
+
 Use **Remove local tools** in Tiiny AI Preferences to delete only the extension's private optional segmentation environment and prevent automatic reinstallation; it leaves bundled Pillow available. **Install / Retry** enables and restores the local tools. Clean Uninstall is for removing the extension and its private optional environment. Blender manages shared wheel lifetimes; the extension never uninstalls shared Pillow or modifies another extension's packages.
 
 ## Building from source

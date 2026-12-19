@@ -176,4 +176,47 @@ with tempfile.TemporaryDirectory() as tmp:
     preview=DrawRoot()
     a._draw_image_preview(preview,props.prepared_image,'Prepared','prepared')
     assert preview.col.icons
+    # Generation also publishes the cached prepared PNG. Its existing icon
+    # must stay visible when the same preparation result arrives again.
+    icon_key = a._THUMBNAIL_NAMES['prepared']
+    a._AUTO_PREP_REQUEST = (0, opts)
+    a._PENDING_PREVIEW.put((str(out),signature,report))
+    a._main_tick()
+    assert a._THUMBNAIL_NAMES['prepared'] == icon_key
+    assert a._status_get('prep')['state'] == 'ok'
+    assert a._AUTO_PREP_REQUEST is None
+    # Changing a UI switch that leaves the preparation signature unchanged
+    # must not erase a valid preview or start a second preparation.
+    props.auto_prepare=False
+    a._on_prep_option_change(props,ctx)
+    props.auto_prepare=True
+    a._on_prep_option_change(props,ctx)
+    assert props.prepared_image == str(out)
+    assert a._THUMBNAIL_NAMES['prepared'] == icon_key
+    assert a._AUTO_PREP_REQUEST is None
+    extra_view = Path(tmp) / 'another_view.png'
+    Image.new('RGB', (32, 32), 'red').save(extra_view)
+    multiview = dict(opts, views=[{'path': str(src), 'view_id': 'front'},
+                                 {'path': str(extra_view), 'view_id': 'right'}])
+    multi_signature = a._prep_signature(multiview)
+    assert multi_signature != signature
+    multiview['views'].reverse()
+    assert a._prep_signature(multiview) != multi_signature
+    # Rapid option changes during preparation must not start a second worker.
+    previous_thread = a._PREP_THREAD
+    a._PREP_THREAD = SimpleNamespace(is_alive=lambda: True)
+    try:
+        a._status_set('prep', state='working', signature=signature)
+        props.canvas = '768'
+        a._on_prep_option_change(props, ctx)
+        assert a._status_get('prep')['state'] == 'working'
+        assert a._AUTO_PREP_REQUEST[1]['canvas'] == '768'
+        a._AUTO_PREP_REQUEST = (0, a._AUTO_PREP_REQUEST[1])
+        a._main_tick()
+        assert a._AUTO_PREP_REQUEST is not None
+        assert a._PREP_THREAD.is_alive()
+    finally:
+        a._PREP_THREAD = previous_thread
+        a._AUTO_PREP_REQUEST = None
+        a._status_set('prep', state='not_ready')
 print('PASS: preview queue applied to current image and shown with native thumbnails')
