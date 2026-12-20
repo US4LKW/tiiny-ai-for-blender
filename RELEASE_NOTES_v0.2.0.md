@@ -14,14 +14,20 @@
 
 The v0.2.0 installer has been updated to keep prepared-image thumbnails stable when the same PNG is reused, avoid duplicate preparation requests during rapid option changes, and include the full set of reference views when determining whether preparation is up to date. Download the refreshed ZIP and reinstall it from disk. The extension version remains 0.2.0.
 
+## Current refresh (dev-0.4.3)
+
+- Guard alpha resampling against new unsupported transparent rings and clear RGB in fully transparent pixels after fresh segmentation.
+- Provide an optional Hard alpha mask for opaque subjects, with direct access in the Hunyuan image panel and enlargement feedback after preparation.
+- Improve simple and Advanced modes, independent background replacement, multi-view selection and prepared primary-image handling for Pixal3D, advanced sampling controls, export option validation and stale preview recovery.
+- Refresh prepared-image caches when the preparation revision or relevant backend changes. Keep the installed private local AI environment and bundled Pillow.
+
 ## Validation
 
-- All 23 automated test scripts passed.
-- Blender 5.3 headless registration, real RNA controls, installer validation and installation with Pillow 13.0.0 passed in an isolated test profile. A second test extension retained access to Pillow after removal of Tiiny AI.
-- Hunyuan3D completed a live shape, texture and export run on TiinyOS 0.1.62, producing a valid GLB with one material and two textures.
-- TRELLIS.2 accepted a two-view request and Pixal3D accepted a four-view request. Both test tasks were cancelled after submission and the models were unloaded. Full multi-view reconstruction quality, calibrated cameras and advanced stage combinations remain to be tested by users.
-- On Blender 5.3.1, live single-view tests completed Hunyuan PBR generation and TRELLIS.2 geometry generation and imported both GLBs. Local and Tiiny background removal, independent post-processing, direct prepared input, and the local-AI-disabled fallback worked. Pixal3D prepared the image and accepted shape generation, but Tiiny reported that its model was no longer loaded during inference; a subsequent isolated retry was cancelled. Full Pixal3D generation remains unverified.
-- The refreshed source passed all 23 automated tests and a separate Blender 5.3.1 registration and RNA smoke test. The preview stability regression tests cover repeated cached results, unchanged options and rapid preparation requests.
+- All 24 automated regression checks passed. Blender 5.3.1 headless interface, reference management and scene import checks passed. All five platform ZIP manifests passed Blender validation.
+- Live single-view testing of the image preparation implementation on TiinyOS 0.1.62 completed 90 preparation cases, 27 geometry runs and three PBR runs across all three engines. The three textured GLBs imported and rendered in Blender. Hard alpha removed the Hunyuan floor artifact in both tested opaque-mug variants.
+- Multi-view request submission and workflow logic have been tested. Complete multi-view reconstruction, calibrated cameras and more extensive practical testing of advanced combinations are still in progress.
+
+**Community preview:** follow this release for updates. The v0.2.0 installers and source will be refreshed as further practical validation is completed. Download the latest ZIP for your platform and reinstall it from disk.
 
 ## Installation
 

@@ -18,7 +18,7 @@ This guide describes the capability fixtures supplied with the add-on for Hunyua
 4. When manual overrides are enabled, checked global and stage values replace inherited values. Boolean Inherit keeps the inherited value.
 5. The add-on fetches capabilities again and validates the complete stage plan before submitting the first task. Removed explicit controls, changed bounds, unsupported enum values, and contradictory settings stop the job with an explanation.
 
-Manual settings are stored per model. Switching to Custom from Draft, Standard, or Maximum retains that preset as the Custom base. Choosing Server defaults omits the preset's quality values. In the other modes, manual settings have no effect unless Enable manual overrides is selected.
+Manual overrides and Custom bases are stored per model. Switching to Custom from Draft, Standard, or Maximum retains that preset as the Custom base. Choosing Server defaults omits the preset's quality values. In the other modes, manual settings have no effect unless Enable manual overrides is selected. Advanced mode provides independent texture seed and inference quality where the stage publishes those parameters. Those values take precedence over the shared seed and inference preset for Texture.
 
 ## TRELLIS.2
 
@@ -90,7 +90,7 @@ Pixal3D advertises only geometry precision `high`, mapped to the `1024_cascade` 
 | Four-view | Exactly four images with front, right, back and left roles |
 | Calibrated | Up to 16 reference images with calibrated camera-to-world matrices and horizontal field of view |
 
-For calibrated inputs the extension preserves the original reference framing. In multi-view mode the first selected image is the primary reference, and the input profile and primary reference ID are included in the shape request.
+For calibrated inputs the extension preserves the original reference framing. Automatic and calibrated inputs use the first image in the ordered reference list as primary. Four-view inputs use the front role. The selected input profile and primary reference ID are included in the shape request, and the prepared primary image is supplied for photo projection when enabled.
 
 ### Advertised stage controls
 
@@ -112,7 +112,7 @@ For calibrated inputs the extension preserves the original reference framing. In
 
 The full published schema also includes geometry projection, smoothing, decimation, UV partitioning, photo projection and other export controls. The Advanced panel reads these capabilities from the selected model. For calibrated and multiple-reference workflows, see [the current workflow guide](WORKFLOW_v0.2.0.md#single-and-multiple-views).
 
-Device tests confirmed background preparation and task submission for Pixal3D. Full generation quality and all advanced combinations remain under real-device validation, as described in the [v0.2.0 release notes](../RELEASE_NOTES_v0.2.0.md).
+Device tests confirmed single-view background preparation, geometry and PBR generation for Pixal3D. Full multi-view reconstruction and advanced combinations remain under real-device validation, as described in the [v0.2.0 release notes](../RELEASE_NOTES_v0.2.0.md).
 
 ## Image preparation controls
 

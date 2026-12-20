@@ -10,16 +10,17 @@ The update adds a conservative cleanup step before cropping and centering. It al
 
 ## Controls
 
-Open the **Tiiny AI** sidebar, then **Advanced model settings > Reference image preparation**. Local image tools must be enabled and ready.
+Open the **Tiiny AI** sidebar, then **Advanced model settings > Reference image preparation** with image post-processing enabled. The Hunyuan main panel also includes Hard alpha mask. These controls work with local AI, Tiiny AI and prepared transparent inputs.
 
 | Control | Default | Purpose |
 | --- | --- | --- |
 | Clean soft background | On | Reduce broad weak-alpha residue in a newly generated segmentation mask. |
 | Clean existing alpha | Off | Explicitly allow cleanup of an image that already has transparency. Requires Clean soft background. |
+| Hard alpha mask | Off | Convert alpha to 0 or 255 after framing and resizing. Useful for opaque subjects that generate unwanted floor geometry; can remove fine or translucent details. |
 
 Leave **Remove background** and **Auto prepare before generation** enabled for ordinary photos. Select the original photo and wait for the Prepared thumbnail. Changing a cleanup option invalidates the old preview and, when automatic preparation is enabled, queues a new preparation.
 
-For an already prepared transparent PNG, leave **Clean existing alpha** off to retain the supplied mask. Cropping, resizing and centering still follow their own existing settings. To send a prepared file byte-for-byte without local processing, disable **Use local image tools** in extension Preferences.
+For an already prepared transparent PNG, leave **Clean existing alpha** and **Hard alpha mask** off to retain the supplied mask. Cropping, resizing and centering still follow their own settings. To send a prepared file byte-for-byte, select **None / prepared input** and disable **Image post-processing**.
 
 If cleanup removes a desired faint feature, turn **Clean soft background** off and prepare the image again. The original source remains available because it is never overwritten.
 
@@ -37,7 +38,7 @@ When cleanup has analyzed a mask, cropping uses all of its retained nonzero alph
 
 It does not apply blanket erosion or closing to the whole object. RGB remains straight-alpha color; it is not repeatedly multiplied by the mask. Fully transparent pixels can have their RGB cleared without changing visible foreground color.
 
-The mask and PNG are saved after final resizing and canvas placement, so the mask file corresponds to the actual prepared input. Cleanup statistics and the processing revision are retained in the preparation report and in generation diagnostics when a prepared image is used.
+Resizing guards against new, unsupported alpha rings caused by Lanczos interpolation. Fully transparent pixels from fresh segmentation have their hidden RGB cleared even if image post-processing is disabled. If enabled, Hard alpha mask thresholds the final alpha at 128/255 after resizing and placement. The mask and PNG are saved together so that the mask corresponds to the actual prepared input. Cleanup statistics and the processing revision are retained in the preparation report and generation diagnostics.
 
 ## What remains uncertain
 
@@ -47,7 +48,7 @@ Removing visible mask residue is directly testable without a Tiiny device. Wheth
 
 ## Cache behavior after this update
 
-The public and development version numbers remain unchanged. A separate image-processing revision, **`mask-cleanup-1`**, is included in the prepared-image cache key.
+The public package version remains 0.2.0. A separate image-processing revision, **`mask-cleanup-2`**, is included in the prepared-image cache key.
 
 - An old prepared PNG is not silently reused as if it had received the new processing.
 - A fresh preparation creates a new cache entry once for the selected source and settings.

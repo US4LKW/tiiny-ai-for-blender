@@ -4,9 +4,11 @@
 
 **Turn photographs and reference images into textured 3D models in Blender, powered by your local Tiiny AI Pocket Lab.**
 
-**Community Preview · v0.2.0 · Blender 4.3+ · MIT License**
+**Community Preview · v0.2.0 (dev-0.4.3) · Blender 4.3+ · MIT License**
 
 [**Current Workflow Guide**](docs/WORKFLOW_v0.2.0.md) · [Release Notes](https://github.com/US4LKW/tiiny-ai-for-blender/releases/tag/v0.2.0) · [Report an Issue](https://github.com/US4LKW/tiiny-ai-for-blender/issues)
+
+The current refresh passed all 24 automated regression checks and single-view device validation covers all three engines. Full practical multi-view reconstruction and advanced combinations remain under testing. Follow the v0.2.0 release for refreshed installers as validation progresses.
 
 ## Downloads
 
@@ -74,13 +76,15 @@ During development I discovered that small shadows, weak alpha pixels, backgroun
 
 They can remove a background, clean weak mask residues, center and crop a subject, and produce a prepared PNG. **You remain in control:** choose Background = None and disable Post-processing to send a fully prepared image unchanged. Optional local AI can be disabled or removed in Preferences; Pillow remains available.
 
+For opaque images that produce a floor artifact in Hunyuan3D, enable **Hard alpha mask** in the main preparation panel. The controlled mug test produced a clean cup with both local and on-device segmentation using this option. Keep soft alpha for fine or translucent details. Prepared-image status also reports foreground enlargement.
+
 ## Supported 3D engines
 
 **Hunyuan3D 2.1** has produced particularly good results for my more complex images, including this human figure. It supports geometry generation followed by optional texture creation and GLB export.
 
 **TRELLIS.2 4B** is a fast and interesting alternative, especially worth experimenting with for simpler objects. It can also produce holes, unwanted internal surfaces, and other geometry artifacts on some inputs. Its **1024/high** path is experimental on Tiiny; the add-on includes a separate confirmation control for that mode.
 
-**Pixal3D** provides a 1024-cascade image-to-3D pipeline with PBR materials and support for a single reference, automatic four-view input, labeled four-view input, and calibrated camera views. The extension exposes the model's own sampling, geometry, camera and export parameters. Complete reconstruction quality with Pixal3D remains under real-device testing. See [TencentARC Pixal3D](https://github.com/TencentARC/Pixal3D) and the [API parameter guide](docs/API_PARAMETERS.md#pixal3d).
+**Pixal3D** provides a 1024-cascade image-to-3D pipeline with PBR materials and support for a single reference, automatic four-view input, labeled four-view input, and calibrated camera views. The extension exposes the model's own sampling, geometry, camera and export parameters. Single-view geometry and PBR generation completed in the controlled real-device tests. Multi-view reconstruction quality remains under testing. See [TencentARC Pixal3D](https://github.com/TencentARC/Pixal3D) and the [API parameter guide](docs/API_PARAMETERS.md#pixal3d).
 
 Advanced controls remain accessible for all three engines and follow the capabilities published by the selected Tiiny model. If you find better preset combinations or a reliable way to reduce mesh artifacts, please share your results in [Issues](https://github.com/US4LKW/tiiny-ai-for-blender/issues).
 

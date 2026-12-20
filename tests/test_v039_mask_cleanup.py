@@ -55,6 +55,31 @@ second, _ = clean(first)
 assert np.array_equal(first, second), 'Cleanup must be idempotent.'
 print('PASS: repeated mask cleanup does not progressively erode the result')
 
+# Lanczos has negative lobes and can introduce new alpha in a mask's empty
+# background after cleanup. Preserve its exact alpha and RGB wherever the
+# nonnegative interpolation confirms a contribution from the source mask.
+resize = helper['resize_without_alpha_ringing']
+for case_name in ('thin_detail_and_shadow', 'connected_weak_hair', 'real_holes', 'multiple_foreground_parts', 'fully_translucent'):
+    case = cases[case_name]
+    image = Image.fromarray(case.rgba, 'RGBA')
+    mask, _ = clean(image.getchannel('A'))
+    image.putalpha(mask)
+    for size in ((768, 768), (257, 257)):
+        old = np.asarray(image.resize(size, Image.Resampling.LANCZOS))
+        support = np.asarray(mask.convert('F').resize(size, Image.Resampling.BILINEAR)) > 0
+        new, count = resize(image, size)
+        new = np.asarray(new)
+        expected = int(np.count_nonzero((old[:, :, 3] > 0) & ~support))
+        assert expected > 0, (case_name, size)
+        assert count == expected, (case_name, size, count, expected)
+        assert np.count_nonzero(new[:, :, 3][~support]) == 0
+        assert np.array_equal(new[support], old[support]), (case_name, size)
+        assert np.array_equal(new[:, :, :3], old[:, :, :3])
+opaque = Image.fromarray(cases['opaque'].rgba, 'RGBA')
+new, count = resize(opaque, (257, 257))
+assert count == 0 and np.array_equal(new, opaque.resize((257, 257), Image.Resampling.LANCZOS))
+print('PASS: resize clears unsupported Lanczos alpha rings while preserving foreground, holes and weak details')
+
 # Reusing the same public add-on version must not reuse an obsolete mask.
 signature_namespace = {'Path': Path, 'json': json, 'hashlib': hashlib,
                        '_IMAGE_PREP_REVISION': constants['_IMAGE_PREP_REVISION']}

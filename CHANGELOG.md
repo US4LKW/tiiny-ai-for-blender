@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.0 / dev-0.4.3 (workflow and model controls)
+
+- Expose Hard alpha mask for Hunyuan in the main panel and show actual enlargement after preparation. Keep background replacement and local segmentation independent of post-processing.
+- Keep simple generation presets usable, suspend advanced generation overrides in simple mode, and retain advanced settings for when the mode is restored. Reserve experimental TRELLIS 1024 for Advanced mode.
+- Synchronize multi-view selection with removal and clearing. Use the front role as the Pixal3D four-view primary, the first view for automatic and calibrated profiles, and the prepared primary image for photo projection and generation diagnostics.
+- Expose independent texture seed and inference quality where published. Validate combined texture export against separate export overrides, and keep inactive stage values from blocking preparation or geometry-only generation.
+- Discard obsolete preparation results, refresh preparation when the relevant backend changes, and protect resident models with active work.
+- Import finished GLBs into the originating Blender scene, even if the user has switched scenes during inference.
+- Record the completed single-view device validation for all three engines and the Blender PBR import checks.
+
+## 0.2.0 / dev-0.4.2 (image preparation)
+
+- Clear unsupported alpha rings introduced by Lanczos resizing while preserving supported soft edges and fine detail.
+- Clear hidden RGB in fully transparent pixels after new local or Tiiny segmentation, including when post-processing is disabled.
+- Add an optional **Hard alpha mask** for opaque objects, applied after framing and resizing. Keep the soft mask as the default for fine and translucent details.
+- Invalidate obsolete prepared-image cache entries with preparation revision `mask-cleanup-2`.
+
 ## 0.2.0 / dev-0.4.1 (same-version preview refresh)
 
 - Publish separate installers for the five supported platforms, including only the compatible Pillow wheels for each.

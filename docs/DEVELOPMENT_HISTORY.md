@@ -1,5 +1,9 @@
 # Development history
 
+## 0.2.0 / dev-0.4.3 - Image preparation and workflow refresh
+
+Improved alpha resampling, added an optional hard mask, and corrected model-dependent controls, reference management, advanced stage validation and scene import. All 24 automated regression checks and Blender headless checks passed. The preceding live single-view validation completed 90 preparation cases, 27 geometry runs and three PBR runs across all three engines. Full practical multi-view validation remains in progress. See [release notes](../RELEASE_NOTES_v0.2.0.md) and [CHANGELOG](../CHANGELOG.md).
+
 ## 0.2.0 / dev-0.4.1 - Three-engine community preview
 
 Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D are supported in the current release. Pixal3D adds its own single-view and multiple-reference profiles, camera parameters and advanced settings. Version 0.2.0 also separates local BiRefNet and Tiiny background removal from bundled Pillow post-processing, manages selected engines in NPU memory, and provides platform-specific installers. See [the current release notes](../RELEASE_NOTES_v0.2.0.md) and [the workflow guide](WORKFLOW_v0.2.0.md).

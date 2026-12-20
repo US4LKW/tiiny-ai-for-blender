@@ -69,13 +69,47 @@ with tempfile.TemporaryDirectory() as tmp:
     cfg['postprocess']=True
     output, _, report=a._prepare_reference(cfg)
     assert Image.open(output).size==(512,512) and report['mask']
+    assert report['resampling_halo_pixels_removed'] > 0
+    with Image.open(output) as prepared, Image.open(output.parent/report['mask']) as saved_mask:
+        assert prepared.getchannel('A').tobytes() == saved_mask.tobytes()
     bounds=Image.open(output).getchannel('A').getbbox()
     assert abs((bounds[0]+bounds[2])/2-256)<2 and abs((bounds[1]+bounds[3])/2-256)<2
     opaque=folder/'opaque.png'; Image.new('RGB',(100,80),'white').save(opaque)
     cfg.update(image=str(opaque),background_mode='AUTO',local_ready=False,postprocess=False)
-    with mock.patch.object(a,'_remote_background',return_value=source.read_bytes()) as remote:
+    masked=folder/'remote_masked.png'
+    remote_image=Image.new('RGBA',(100,80),(245,205,180,0))
+    remote_image.paste((200,100,50,255),(60,35,90,60))
+    remote_image.putpixel((59,35),(200,100,50,35))
+    remote_image.save(masked)
+    with mock.patch.object(a,'_remote_background',return_value=masked.read_bytes()) as remote:
         output, _, report=a._prepare_reference(cfg)
         assert remote.called and report['background_backend']=='TIINY' and Image.open(output).size==(100,80)
+        with Image.open(output) as prepared:
+            assert prepared.getchannel('A').tobytes() == remote_image.getchannel('A').tobytes()
+            assert prepared.getpixel((0,0)) == (0,0,0,0)
+            assert prepared.getpixel((59,35)) == (200,100,50,35)
+    cfg['postprocess']=True
+    with mock.patch.object(a,'_remote_background',return_value=source.read_bytes()) as remote:
+        output, _, report=a._prepare_reference(cfg)
+        assert remote.called and report['background_backend']=='TIINY'
+        assert report['resampling_halo_pixels_removed'] > 0
+    # Hard alpha is an opt-in post-processing operation for opaque objects.
+    cfg.update(image=str(masked), background_mode='NONE', clean_mask=False,
+               smart_crop=False, center=False, resize=False, hard_alpha=False)
+    soft, soft_signature, report = a._prepare_reference(cfg)
+    assert not report['hard_alpha_applied']
+    with Image.open(soft) as prepared:
+        assert prepared.getpixel((59,35)) == (200,100,50,35)
+    cfg['hard_alpha'] = True
+    hard, hard_signature, report = a._prepare_reference(cfg)
+    assert hard_signature != soft_signature and report['hard_alpha_applied']
+    with Image.open(hard) as prepared:
+        assert set(prepared.getchannel('A').getdata()) == {0,255}
+        assert prepared.getpixel((59,35)) == (0,0,0,0)
+        assert prepared.getpixel((60,35)) == (200,100,50,255)
+    cfg['postprocess'] = False
+    untouched, _, report = a._prepare_reference(cfg)
+    assert untouched.read_bytes() == masked.read_bytes()
 print('PASS: live schemas, nested controls, strict validation, repeat multipart, NPU room-making, independent Pillow and remote segmentation')
 
 # Actual TiinyOS 0.1.62 Hunyuan shape returns artifact_type='shape', not mesh_glb.

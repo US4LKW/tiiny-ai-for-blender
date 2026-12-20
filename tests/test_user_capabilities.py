@@ -40,7 +40,8 @@ for field,kind,choices in [('pipeline_type','enum',['512','1024']),('project_geo
 assert d[('export','texture_size')]['min']==256 and d[('export','texture_size')]['max']==8192
 assert not [c for c in controls if c['kind']=='unknown']
 assert ('export','output_name') not in d
-assert ('texture','inference_quality') not in d # controlled globally
+assert d[('texture','inference_quality')]['kind'] == 'enum'  # independent texture sampling
+assert d[('texture','seed')]['kind'] == 'int'
 # Explicit output path: cache key changes if user moves folder, same source+options.
 with tempfile.TemporaryDirectory() as temp:
     inp=Path(temp)/'duck.png';inp.write_bytes(b'source-placeholder')
