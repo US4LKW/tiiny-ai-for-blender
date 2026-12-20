@@ -1,5 +1,7 @@
 # Preview and local background removal troubleshooting (v0.3.4)
 
+> **Current release:** v0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D, with local or Tiiny foreground removal and independent Pillow post-processing. For current controls and preview stability fixes, see the [user guide](USER_GUIDE.md) and [current release notes](../RELEASE_NOTES_v0.2.0.md). The diagnostic examples below concern the earlier implementation.
+
 ## When a prepared image has no thumbnail
 
 1. Check that the selected Generated models folder still exists and that `prepared/tiiny_prepared_*.png` is present.

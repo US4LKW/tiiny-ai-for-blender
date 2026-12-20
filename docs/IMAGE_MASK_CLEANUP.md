@@ -1,6 +1,6 @@
 # Foreground-mask cleanup
 
-This guide describes the image-preparation refresh within package **0.1.0**, development build **dev-0.3.9**. The 3D model presets and network behavior are unchanged.
+This guide records the image-preparation refresh within package **0.1.0**, development build **dev-0.3.9**. Version 0.2.0 retains the cleanup and supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D with separate segmentation and Pillow controls. See [current image preparation modes](OPTIONAL_IMAGE_TOOLS.md).
 
 ## What this fixes
 

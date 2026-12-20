@@ -80,9 +80,9 @@ They can remove a background, clean weak mask residues, center and crop a subjec
 
 **TRELLIS.2 4B** is a fast and interesting alternative, especially worth experimenting with for simpler objects. It can also produce holes, unwanted internal surfaces, and other geometry artifacts on some inputs. Its **1024/high** path is experimental on Tiiny; the add-on includes a separate confirmation control for that mode.
 
-**Pixal3D** provides a 1024-cascade image-to-3D pipeline, single-view and supported multi-view profiles. Multi-view input and advanced controls are new preview features.
+**Pixal3D** provides a 1024-cascade image-to-3D pipeline with PBR materials and support for a single reference, automatic four-view input, labeled four-view input, and calibrated camera views. The extension exposes the model's own sampling, geometry, camera and export parameters. Complete reconstruction quality with Pixal3D remains under real-device testing. See [TencentARC Pixal3D](https://github.com/TencentARC/Pixal3D) and the [API parameter guide](docs/API_PARAMETERS.md#pixal3d).
 
-Because TRELLIS.2 has many configurable parameters, I kept advanced controls accessible. If you find better preset combinations or a reliable way to reduce mesh artifacts, please share your results in [Issues](https://github.com/US4LKW/tiiny-ai-for-blender/issues) or Discussions after they are enabled.
+Advanced controls remain accessible for all three engines and follow the capabilities published by the selected Tiiny model. If you find better preset combinations or a reliable way to reduce mesh artifacts, please share your results in [Issues](https://github.com/US4LKW/tiiny-ai-for-blender/issues).
 
 ## Quick installation
 

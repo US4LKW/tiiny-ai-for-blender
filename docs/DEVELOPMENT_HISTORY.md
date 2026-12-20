@@ -1,5 +1,9 @@
 # Development history
 
+## 0.2.0 / dev-0.4.1 - Three-engine community preview
+
+Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D are supported in the current release. Pixal3D adds its own single-view and multiple-reference profiles, camera parameters and advanced settings. Version 0.2.0 also separates local BiRefNet and Tiiny background removal from bundled Pillow post-processing, manages selected engines in NPU memory, and provides platform-specific installers. See [the current release notes](../RELEASE_NOTES_v0.2.0.md) and [the workflow guide](WORKFLOW_v0.2.0.md).
+
 ## 0.1.0 / dev-0.3.9 - Same-version image-mask refresh
 
 Add conservative cleanup of broad weak-alpha residue before cropping, preserve supplied transparency by default, and combine the segmentation mask with original RGB without an extra dark composite. A separate preparation revision invalidates stale prepared-image cache entries while retaining the installed Python environment and model weights. Public and development version identifiers, generation recipes and networking remain unchanged. See [Mask cleanup](IMAGE_MASK_CLEANUP.md) and [CHANGELOG](../CHANGELOG.md).

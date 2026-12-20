@@ -1,5 +1,7 @@
 # First-use local image preparation
 
+> **Current release:** v0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. Background removal can run through local BiRefNet or the selected Tiiny engine, independently of bundled Pillow post-processing. See [current image preparation modes](OPTIONAL_IMAGE_TOOLS.md). The workflow below records the earlier local-tool implementation.
+
 When **Use local image tools** is enabled in Add-on Preferences (the default), the add-on prepares a reference photo before sending it to the selected Tiiny 3D model. **3D generation takes place on Tiiny; foreground segmentation takes place on the computer running Blender.** Both operations are separate. When the option is disabled, the original photo is sent directly to Tiiny, unchanged, and the local image-preparation pipeline is not used.
 
 ## What happens when you select your first image

@@ -1,5 +1,7 @@
 # Local image tools — setup, cache and cleanup
 
+> **Current release:** v0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. The default optional local background remover is now BiRefNet, and bundled Pillow remains available independently. See [current image preparation modes](OPTIONAL_IMAGE_TOOLS.md) for current setup choices. The earlier ISNet setup is documented below for reference.
+
 ## What happens when the add-on is installed or enabled?
 
 With **Use local image tools** enabled (the default) the add-on starts a **background** check and (if required) installation of its private image processing dependencies about one second after registration. Installing the add-on does not wait for this process and does not require the Tiiny Pocket Lab to be connected. Uncheck the option in Add-on Preferences to use original images directly with no local preparation or automatic dependency installation.

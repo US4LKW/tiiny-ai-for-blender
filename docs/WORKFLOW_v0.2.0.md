@@ -1,6 +1,6 @@
 # Workflow in version 0.2.0
 
-Choose the ZIP for your platform from [Downloads](../README.md#downloads) and use **Install from Disk**. Do not extract it. This community preview uses the TiinyOS 0.1.62 image-to-3D capabilities. Actual inference quality and new multi-view workflows need user testing on Tiiny.
+Choose the ZIP for your platform from [Downloads](../README.md#downloads) and use **Install from Disk**. The extension supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D on Tiiny. This community preview uses the TiinyOS 0.1.62 image-to-3D capabilities. Actual inference quality and new multi-view workflows need user testing on Tiiny.
 
 ## Connect and select an engine
 

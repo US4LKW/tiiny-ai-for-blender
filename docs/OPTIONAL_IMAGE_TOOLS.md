@@ -13,4 +13,4 @@ Post-processing is separately On or Off. On can clean freshly generated alpha, c
 
 While local AI is installing or disabled, Tiiny and direct inputs remain accessible. Remove local tools deletes only the add-on's isolated environment and private model weights. Blender's extension manager handles the bundled Pillow dependency. User images, generated GLBs, prepared files and shared caches are preserved.
 
-Use the Single/Multiple selector for supported engines and the Advanced controls for mask, canvas, crop, resize, center and upscaling. Multi-view references retain separate preparation states. See [the current workflow](WORKFLOW_v0.2.0.md).
+Use Single/Multiple for TRELLIS.2 and Pixal3D. Hunyuan3D uses a single reference for shape generation. The Advanced controls provide mask, canvas, crop, resize, center and upscaling settings for all three models. Multi-view references retain separate preparation states. See [the current workflow](WORKFLOW_v0.2.0.md).

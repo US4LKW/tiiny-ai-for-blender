@@ -1,6 +1,9 @@
 # Tiiny AI for Blender 0.2.0 - Community Preview
 
-- Adds Pixal3D alongside Hunyuan3D 2.1 and TRELLIS.2.
+- Supports three Tiiny image-to-3D engines:
+  - **Hunyuan3D 2.1** — single-reference shape generation, optional conditioning renders and PBR textures.
+  - **TRELLIS.2-4B** — single-reference or multiple-view shape generation, optional PBR textures and model-specific surface processing.
+  - **Pixal3D** — 1024-cascade generation with single-reference, automatic four-view, labeled four-view and calibrated-camera profiles, optional PBR textures, and model-specific surface processing.
 - Discovers installed models, retains selected engine, checks available NPU memory, loads the selected model, and unloads Tiiny-recommended inactive resident models when necessary. Missing engines produce a Model Store message; initial connection falls back to the first installed supported model.
 - Adds optional local BiRefNet, on-device background removal, and independent Pillow post-processing. Pillow is included in the extension installer. The optional local AI environment can be disabled or removed separately.
 - Adds single- and multi-view inputs, independent image preparation, Pixal3D profiles, and model-specific advanced schema controls.

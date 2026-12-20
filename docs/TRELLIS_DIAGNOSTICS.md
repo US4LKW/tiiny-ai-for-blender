@@ -1,5 +1,7 @@
 # TRELLIS.2 diagnostics
 
+The current release supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. This guide focuses on the observed TRELLIS.2 geometry behavior. Pixal3D has its own [pipeline and controls](API_PARAMETERS.md#pixal3d).
+
 This document distinguishes client behavior that can be checked locally from geometry quality that must be checked on a Tiiny device.
 
 ## What the client controls
@@ -76,3 +78,4 @@ The native model repository is a reference for model design and native implement
 - [Microsoft TRELLIS.2 source](https://github.com/microsoft/TRELLIS.2)
 - [TRELLIS.2 model card](https://huggingface.co/microsoft/TRELLIS.2-4B)
 - [Tencent Hunyuan3D-2.1 source](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1)
+- [TencentARC Pixal3D source](https://github.com/TencentARC/Pixal3D)

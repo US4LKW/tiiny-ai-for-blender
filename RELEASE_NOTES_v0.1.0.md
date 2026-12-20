@@ -1,5 +1,7 @@
 # Tiiny AI for Blender v0.1.0 — First Community Preview
 
+> **Current release:** [v0.2.0](https://github.com/US4LKW/tiiny-ai-for-blender/releases/tag/v0.2.0) supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. The notes below describe the original v0.1.0 release.
+
 ![Tiiny AI for Blender — Local Image-to-3D](https://raw.githubusercontent.com/US4LKW/tiiny-ai-for-blender/main/docs/images/Layout.png)
 
 **A community-made Blender extension for local image-to-3D generation with Tiiny AI Pocket Lab.**

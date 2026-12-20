@@ -1,5 +1,7 @@
 # Device test findings: 2026-11-20
 
+> **Current release:** v0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. The historical tests below cover only the earlier Hunyuan and TRELLIS runs. See [v0.2.0 release notes](../RELEASE_NOTES_v0.2.0.md) for the newer validation results.
+
 This note records the request audit of six completed Tiiny image-to-3D runs supplied by the project owner: H01-H03 and T01-T03. T04 was reported to stall during TRELLIS Maximum generation, followed by loss of device network responsiveness, but no T04 generation report is included in the supplied results.
 
 The note distinguishes saved request/response evidence from hypotheses about the device implementation. Mesh-topology measurements and visual comparisons are separate evidence; this document does not infer watertightness or facial likeness from the number of triangles.

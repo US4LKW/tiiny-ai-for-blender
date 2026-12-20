@@ -18,7 +18,8 @@ The following projects are used externally or referenced by the workflow. Their 
 - [rembg](https://github.com/danielgatis/rembg) provides optional background removal and downloads separately licensed segmentation models.
 - [Microsoft TRELLIS.2](https://github.com/microsoft/TRELLIS.2) and its model weights run through the Tiiny device's model integration.
 - [Tencent Hunyuan3D-2.1](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1) and its model weights run through the Tiiny device's model integration.
+- [TencentARC Pixal3D](https://github.com/TencentARC/Pixal3D) and its model weights run through the Tiiny device's model integration.
 
 Their own license notices and terms apply to their respective components and weights. The MIT notice in this repository does not relicense third-party models, Blender, Tiiny software, or user-provided images and meshes.
 
-Tiiny, Blender, TRELLIS, and Hunyuan names identify compatible software and models. This repository is an independent client project.
+Tiiny, Blender, TRELLIS, Hunyuan and Pixal3D names identify compatible software and models. This repository is an independent client project.

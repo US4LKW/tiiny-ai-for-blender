@@ -1,10 +1,10 @@
 # Contributing
 
-This project is an independent Blender client for the Tiiny image-to-3D API. Contributions are especially useful when they include reproducible device evidence for TRELLIS.2 geometry processing.
+This project is an independent Blender client for the Tiiny image-to-3D API supporting Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. Reproducible device evidence is especially useful for geometry processing, multi-view inputs and model-specific controls.
 
 ## Scope
 
-Keep both supported model workflows available. Preserve the optional PBR path, explicit source-image selection, configurable folders, and per-model capability handling. Generation should remain a direct local Tiiny API workflow.
+Keep all three supported model workflows available. Preserve the optional PBR path, explicit source-image selection, configurable folders, and per-model capability handling. Generation should remain a direct local Tiiny API workflow.
 
 Use English for filenames, code comments, interface text, documentation, tests, and examples. Do not add Cyrillic text to the distributed package. User-selected file paths are runtime data and may naturally contain Unicode.
 
@@ -38,7 +38,7 @@ for test_file in tests/test_*.py; do
 done
 ```
 
-Offline request simulations do not run either AI model. Describe them as client tests, not end-to-end generation or proof that a mesh-quality problem is fixed.
+Offline request simulations exercise the client for Hunyuan3D, TRELLIS.2 and Pixal3D without running inference. Describe them as client tests; report real-device generation and mesh-quality checks separately.
 
 ## Parameter changes
 

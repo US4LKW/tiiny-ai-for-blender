@@ -1,5 +1,7 @@
 # Focused follow-up tests
 
+> **Current release:** v0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D. This test plan records the earlier Hunyuan/TRELLIS geometry and networking follow-up. See [current workflow](WORKFLOW_v0.2.0.md) for the three-engine configuration.
+
 Use development build `dev-0.3.9` (public extension version `0.1.0`). Keep the original results. Do not repeat the failing 1024 run as part of this first follow-up.
 
 ## Common settings

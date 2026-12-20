@@ -1,6 +1,6 @@
 # Network recovery and cancellation
 
-Development build `dev-0.3.9`; extension version `0.1.0`.
+Historical baseline: development build `dev-0.3.9`; extension version `0.1.0`. The current version 0.2.0 supports Hunyuan3D 2.1, TRELLIS.2-4B and Pixal3D and retains the cancellation safeguards described here.
 
 ## Stop generation
 
@@ -54,4 +54,4 @@ The report format is now version 3. Existing version-2 reports remain useful evi
 
 ## Verification
 
-The cancellation suite uses an actual loopback HTTP server that deliberately stalls task submission, polling or artifact downloads. It checks prompt local stop, late-response isolation, remote-cancel failure, a bounded outage, continued polling of a responsive task, live report updates, queued-import cancellation, and creation of a new job after cleanup. These tests do not run either neural model or reproduce a hardware crash.
+The cancellation suite uses an actual loopback HTTP server that deliberately stalls task submission, polling or artifact downloads. It checks prompt local stop, late-response isolation, remote-cancel failure, a bounded outage, continued polling of a responsive task, live report updates, queued-import cancellation, and creation of a new job after cleanup. These tests exercise the client without model inference or a real hardware crash.
